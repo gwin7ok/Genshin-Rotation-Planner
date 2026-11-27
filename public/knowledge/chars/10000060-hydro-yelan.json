@@ -53,7 +53,10 @@
      ]
     }
    ],
-   "evidence": "Phase 3-2精鋭辞書＋KQM新集計: 祭礼/2回出場E粒子回収形"
+   "constellation": {
+    "min": 1
+   },
+   "evidence": "Phase 3-2精鋭辞書＋KQM新集計: 1凸2回出場E粒子回収形"
   }
  ]
 }

@@ -12,15 +12,6 @@
    "evidence": "Phase 3-1精鋭辞書: オズ設置の基本形"
   },
   {
-   "name": "Q だけ（オズ再設置）",
-   "role": "subAttacker",
-   "slot": 20,
-   "use": [
-    "q"
-   ],
-   "evidence": "Phase 3-1精鋭辞書: 爆発オズ再設置の基本形"
-  },
-  {
    "name": "E のあと、もう一度 Q",
    "role": "subAttacker",
    "slot": 10,

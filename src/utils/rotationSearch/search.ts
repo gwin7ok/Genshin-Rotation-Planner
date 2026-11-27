@@ -589,28 +589,31 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
         if (allDashStripped.some((s, i) => s.actions.length !== base.stints[i].actions.length)) {
           pushClean(base, allDashStripped, loop0);
         }
-        // 2. 非アタッカーかつ !canSupporterUseNormal の Stint から n を削る（1 キャラずつ / 全員分）
-        const stripN = (s: Stint): Stint => {
+        // 2. 非アタッカーかつ !canSupporterUseFreeNormal の Stint から n を削る（1 キャラずつ / 全員分）。n だけだった Stint は丸ごと削除する
+        const stripNFromStints = (stints: Stint[], targetCid?: string): Stint[] => stints.flatMap(s => {
+          if (targetCid && s.characterId !== targetCid) return [s];
           const ch = charById.get(s.characterId);
-          if (base.assignment[s.characterId] === 'attacker' || !ch || canSupporterUseFreeNormal(ch)) return s;
+          if (base.assignment[s.characterId] === 'attacker' || !ch || canSupporterUseFreeNormal(ch)) return [s];
           const acts = s.actions.filter(a => actBase(s.characterId, a.actionTypeId) !== 'n');
-          return acts.length > 0 ? { ...s, actions: acts } : s;
-        };
+          return acts.length > 0 ? [{ ...s, actions: acts }] : [];
+        });
         const supIds = new Set(base.stints.map(s => s.characterId).filter(id => base.assignment[id] !== 'attacker'));
         for (const cid of supIds) {
-          const ns = base.stints.map(s => (s.characterId === cid ? stripN(s) : s));
-          if (ns.some((s, i) => s.actions.length !== base.stints[i].actions.length)) pushClean(base, ns, loop0);
+          const ns = stripNFromStints(base.stints, cid);
+          if (ns.length > 0 && (ns.length !== base.stints.length || ns.some((s, i) => s.actions.length !== base.stints[i].actions.length))) {
+            pushClean(base, ns, Math.min(loop0, ns.length - 1));
+          }
         }
-        const allNStripped = base.stints.map(stripN);
-        if (allNStripped.some((s, i) => s.actions.length !== base.stints[i].actions.length)) {
-          pushClean(base, allNStripped, loop0);
+        const allNStripped = stripNFromStints(base.stints);
+        if (allNStripped.length > 0 && (allNStripped.length !== base.stints.length || allNStripped.some((s, i) => s.actions.length !== base.stints[i].actions.length))) {
+          pushClean(base, allNStripped, Math.min(loop0, allNStripped.length - 1));
         }
-        // 3. loopStartIndex === 1 で先頭 Stint が n 1 手のみの場合に先頭を削除
-        if (loop0 === 1 && base.stints.length > 1) {
+        // 3. 先頭 Stint が非アタッカーの n 1 手のみの場合に先頭を削除（loop0 === 0 / loop0 === 1 両方）
+        if (base.stints.length > 1) {
           const first = base.stints[0];
           const real0 = first.actions.filter(a => a.type !== 'swap' && a.actionTypeId !== 'action_switch_char' && a.type !== 'wait');
-          if (real0.length === 1 && actBase(first.characterId, real0[0].actionTypeId) === 'n') {
-            pushClean(base, base.stints.slice(1), 0);
+          if (base.assignment[first.characterId] !== 'attacker' && real0.length === 1 && actBase(first.characterId, real0[0].actionTypeId) === 'n') {
+            pushClean(base, base.stints.slice(1), Math.max(0, loop0 - 1));
           }
         }
       }

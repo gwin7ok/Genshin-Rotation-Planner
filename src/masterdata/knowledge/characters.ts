@@ -123,7 +123,7 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
       { name: 'E→Q→N', role: 'supporter', slot: 10, use: ['e', 'q', 'n'], evidence: 'Phase 3-2精鋭辞書＋KQM新集計: 9.5% E粒子受け取りQ→N定番形' },
       { name: 'Q→N→E→N（爆発先行）', role: 'supporter', slot: 10, use: ['q', 'n', 'e', 'n'], evidence: 'Phase 3-2精鋭辞書＋KQM新集計: Q先行擲骰トリガーE→N形' },
       { name: 'E→打破重撃→Q→N', role: 'supporter', slot: 10, use: ['e', 'ca', 'q', 'n'], evidence: 'Phase 3-2精鋭辞書＋KQM新集計: 9.9% 最多打破重撃込み形' },
-      { name: 'E→Q のあと、もう一度 E', role: 'supporter', slot: 10, use: ['e', 'q'], then: [{ slot: 30, use: ['e'] }], evidence: 'Phase 3-2精鋭辞書＋KQM新集計: 祭礼/2回出場E粒子回収形' },
+      { name: 'E→Q のあと、もう一度 E', role: 'supporter', slot: 10, use: ['e', 'q'], then: [{ slot: 30, use: ['e'] }], constellation: { min: 1 }, evidence: 'Phase 3-2精鋭辞書＋KQM新集計: 1凸2回出場E粒子回収形' },
     ],
   },
   {
@@ -140,7 +140,6 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
     characterId: '10000031-electro', // フィッシュル
     archetypes: [
       { name: 'E だけ（オズ設置）', role: 'subAttacker', slot: 20, use: ['e'], evidence: 'Phase 3-1精鋭辞書: オズ設置の基本形' },
-      { name: 'Q だけ（オズ再設置）', role: 'subAttacker', slot: 20, use: ['q'], evidence: 'Phase 3-1精鋭辞書: 爆発オズ再設置の基本形' },
       { name: 'E のあと、もう一度 Q', role: 'subAttacker', slot: 10, use: ['e'], then: [{ slot: 30, use: ['q'] }], evidence: 'Phase 3-1精鋭辞書: EとQをずらしてオズ常時維持' },
       { name: 'Q のあと、もう一度 E', role: 'subAttacker', slot: 10, use: ['q'], then: [{ slot: 30, use: ['e'] }], evidence: 'Phase 3-1精鋭辞書: Q先置き→後半Eでオズ維持' },
     ],
@@ -1059,28 +1058,26 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
   {
     characterId: '10000099-dendro',
     archetypes: [
-      { name: 'E・Q（燃焼サブ）', role: 'subAttacker', slot: 20, use: ['e', 'q'], evidence: 'Wiki 本文の運用の記述から解釈（探索の比較なし）: 燃焼サブアタッカー型。スキル・爆発の大火力を押し付ける' },
-      { name: 'E→Q のあと 通常1→重撃を繰り返す', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['n', 'ca'], fillRepeat: [6, 8, 10], evidence: 'Wiki 本文のコンボの記述: 通常 1 段→重撃のループが一番使いやすい（探索の比較なし）' },
-      { name: 'E・Q のあと 通常攻撃を繰り返す', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['n'], fillRepeat: [8, 10, 12], evidence: 'Wiki 本文の運用の記述から解釈（探索の比較なし）: スキル・爆発で自己強化して通常攻撃を振るメインアタッカー型' },
-      { name: 'Q（KQM）', role: 'subAttacker', slot: 20, use: ['q'], constellation: { min: 0 }, evidence: 'KQM Sim Database（db.kqm.gg）の単数回の形: エミリエ 238 件中 9 件。平均 108.3k（最大 504.6k）。凸数: 使われている設定の最小は 0 凸（分布 0〜6 凸 = 8/0/0/0/0/0/1）（探索の比較なし）' },
+      { name: 'E→Q（燃焼サブ）', role: 'subAttacker', slot: 20, use: ['e', 'q'], evidence: 'Phase 5-1 実戦検証: ルミドゥースの瓶設置＋Q更新サブ火力' },
+      { name: 'E だけ（時短設置）', role: 'subAttacker', slot: 10, use: ['e'], evidence: 'Phase 5-1 実戦検証: 爆発省略時短設置' },
+      { name: 'Q だけ（KQM）', role: 'subAttacker', slot: 20, use: ['q'], evidence: 'Phase 5-1 実戦検証＋KQM新集計: Q再設置サブ火力' },
     ],
   },
   {
     characterId: '10000101-dendro',
     archetypes: [
-      { name: '通常2→E を繰り返す', role: 'attacker', slot: 40, use: ['e'], fill: ['n', 'n', 'e'], fillRepeat: [6, 8, 10], evidence: 'Wiki 本文のコンボの記述: 通常攻撃 2 回→廻狩貫鱗砲のループ（探索の比較なし）' },
-      { name: 'E・Q のあと E + 通常攻撃を繰り返す', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['e', 'n', 'n', 'n', 'n', 'n'], fillRepeat: [2, 3], evidence: 'Wiki 本文の運用の記述から解釈（探索の比較なし）: 夜魂値がたまり次第スキルを使い直す' },
-    
-      { name: 'E・Q のあと 通常攻撃を繰り返す', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['n'], fillRepeat: [10, 14, 18], evidence: 'Wiki 本文の運用の記述から解釈（探索の比較なし）: スキルのあと通常攻撃を連打するのが基本' },
-      { name: 'Q（KQM）', role: 'attacker', slot: 40, use: ['q'], constellation: { min: 0 }, evidence: 'KQM Sim Database（db.kqm.gg）の単数回の形: キィニチ 93 件中 4 件。平均 68.3k（最大 73.7k）。凸数: 使われている設定の最小は 0 凸（分布 0〜6 凸 = 4/0/0/0/0/0/0）（探索の比較なし）' },
+      { name: 'E のあと N×4→E 連打（廻狩貫鱗砲ループ）', role: 'attacker', slot: 40, use: ['e'], fill: ['n', 'n', 'n', 'n', 'e'], fillRepeat: [3, 4], evidence: 'Phase 5-1 実戦検証: 夜魂値20以上溜めて廻狩貫鱗砲を撃つ基本ループ' },
+      { name: 'E→Q のあと N×4→E 連打', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['n', 'n', 'n', 'n', 'e'], fillRepeat: [3, 4], evidence: 'Phase 5-1 実戦検証: 爆発込み廻狩貫鱗砲ループ' },
+      { name: 'Q→E のあと N×4→E 連打', role: 'attacker', slot: 40, use: ['q', 'e'], fill: ['n', 'n', 'n', 'n', 'e'], fillRepeat: [3, 4], evidence: 'Phase 5-1 実戦検証: 爆発先行廻狩貫鱗砲ループ' },
+      { name: 'E→Q のあと通常攻撃連打', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['n'], fillRepeat: [10, 14, 18], evidence: 'Phase 5-1 実戦検証: 通常連打形' },
     ],
   },
   {
     characterId: '10000102-hydro',
     archetypes: [
-      { name: 'E・Q のあと 通常攻撃を繰り返す', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['n'], fillRepeat: [8, 10, 12], evidence: 'Wiki 本文の運用の記述から解釈（探索の比較なし）: 倍率の高いシンプルなアタッカー運用（蒸発向き）' },
+      { name: 'E のあと 噛みつき（N×3〜4）', role: 'attacker', slot: 40, use: ['e'], fill: ['n'], fillRepeat: [3, 4], evidence: 'Phase 5-1 実戦検証: 単水編成でQが回らない場合の王道サメバイト運用' },
+      { name: 'E・Q のあと 噛みつき（N×3〜4）', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['n'], fillRepeat: [3, 4], evidence: 'Phase 5-1 実戦検証: Q込みサメバイト運用' },
       { name: 'E・通常攻撃・E（絵巻 4 セット型）', role: 'supporter', slot: 10, use: ['e', 'n', 'e'], evidence: 'Wiki 本文の運用の記述から解釈（探索の比較なし）: スキル → 通常 1 回 → スキル解除の流れ' },
-      { name: 'E→N→E のあと、もう一度 E→N→E', role: 'supporter', slot: 10, use: ['e', 'n', 'e'], then: [{ slot: 30, use: ['e', 'n', 'e'] }], constellation: { min: 0 }, evidence: 'KQM Sim Database（db.kqm.gg）の複数回出場の形: ムアラニ 123 件中 7 件。平均 92.9k（最大 136.0k）。凸数: 使われている設定の最小は 0 凸（分布 0〜6 凸 = 7/0/0/0/0/0/0）（探索の比較なし）' },
     ],
   },
   {

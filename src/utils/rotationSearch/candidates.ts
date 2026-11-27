@@ -60,7 +60,7 @@ const FILL_TEMPLATES: { name: string; steps: string[] }[] = [
 ];
 
 // 動作の名前に「@秒」がつくものは、所要時間（長押しの長さ）を手で決めた動作（例: e_hold@6.6）
-const defOf = (c: CharacterConfig, step: string) => c.availableActions.find(a => a.id === `${c.id}_${step.split('@')[0]}`);
+const defOf = (c: CharacterConfig, step: string) => c.availableActions.find(a => a.id === `${c.id}_${step.split('@')[0]}` && !a.gcsimUnsupported && a.id !== '10000112-cryo_e_hold');
 
 /** 配列の並べ替え（全部。4 人までなので少ない） */
 function permutations<T>(xs: T[]): T[][] {
@@ -464,8 +464,17 @@ export function neighborsOf(characters: CharacterConfig[], base: Candidate, hint
   const make = (plan: Array<{ c: CharacterConfig; steps: string[] }>, op: string, who?: string): void => {
     // 出場の先頭や、硬直短縮にならない空ダッシュ・空ジャンプ（および D と重複する J）を含む並びは近傍として作らない
     if (plan.some(p => hasUselessCancelStep(p.c, p.steps))) return;
-    // 周回（loopStartIndex 以降）の中に、スキルも爆発も重撃も使わず「物理の通常攻撃 1 回だけ（西風・元素攻撃・連動追撃も無し）」で交代する単独出場がある並びは不自然なので作らない
-    if (plan.some((p, idx) => idx >= loop && p.steps.length === 1 && p.steps[0].split('@')[0] === 'n' && !canUseUsefulNormal(p.c))) return;
+    // 非アタッカーの「スキル・爆発・重撃を含まない通常攻撃（＋dash/jump）だけの単独出場」は、西風持ちであっても不自然なので禁止する。
+    // 唯一の例外: Early Priming（loop > 0 かつ idx < loop で、水・草・氷・雷の法器キャラが直後の別元素キャラへ繋ぐ 1 手 n 初動）のみ許可。
+    const isNormalOnlyStint = (steps: string[]) => steps.every(s => { const b = s.split('@')[0]; return b === 'n' || b === 'dash' || b === 'jump'; });
+    if (plan.some((p, idx) => {
+      if (base.assignment[p.c.id] === 'attacker' || !isNormalOnlyStint(p.steps)) return false;
+      const isEarlyPrime = idx < loop && p.steps.length === 1 && p.steps[0].split('@')[0] === 'n'
+        && p.c.weaponType === 'catalyst'
+        && (p.c.element === 'hydro' || p.c.element === 'dendro' || p.c.element === 'cryo' || p.c.element === 'electro')
+        && idx + 1 < plan.length && plan[idx + 1].c.element !== p.c.element;
+      return !isEarlyPrime;
+    })) return;
     // 同一キャラの 1 周内（loopStartIndex 以降）出場回数が 4 回以上になる近傍は拒否する
     const loopCounts = new Map<string, number>();
     for (let idx = loop; idx < plan.length; idx++) {

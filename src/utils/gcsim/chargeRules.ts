@@ -18,7 +18,7 @@ export const CHARGE_REQUIRES_ATTACK = new Set<string>([
   'emilie', 'escoffier', 'flins', 'hutao', 'iansan', 'ineffa', 'jean', 'kaedeharakazuha', 'kaeya',
   'kamisatoayaka', 'kamisatoayato', 'keqing', 'kinich', 'kirara', 'kukishinobu', 'layla',
   'lumineanemo', 'luminecryo', 'luminedendro', 'lumineelectro', 'luminegeo', 'luminehydro', 'luminepyro',
-  'lynette', 'mika', 'nilou', 'odette', 'prune', 'qiqi', 'raidenshogun', 'rosaria', 'shenhe', 'shikanoinheizou',
+  'lynette', 'mika', 'mualani', 'nilou', 'odette', 'prune', 'qiqi', 'raidenshogun', 'rosaria', 'shenhe', 'shikanoinheizou',
   'tartaglia', 'thoma', 'wriothesley', 'xiangling', 'xiao', 'xilonen', 'xingqiu', 'yaoyao', 'yunjin', 'zhongli',
 ]);
 

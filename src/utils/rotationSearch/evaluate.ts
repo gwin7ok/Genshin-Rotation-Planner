@@ -162,6 +162,9 @@ function evaluateOne(
   if (result.calculatedStints.some(s => s.actions.some(a => a.gcsimCommand === 'skill[recast=1]' || a.actionTypeId === '10000031-electro_e_recast'))) {
     return { rejectedKey: '設置物の位置直しのみのスキル再発動' };
   }
+  if (result.calculatedStints.some(s => s.actions.some(a => a.actionTypeId === '10000112-cryo_e_hold'))) {
+    return { rejectedKey: 'エスコフィエ: gcsim 未実装の長押しスキル' };
+  }
   // 放浪者の低空落下（lp）は、浮遊モード終了（同出場内の 2 回目の E）の直後、またはジャンプ直後のみ
   for (const s of result.calculatedStints) {
     if (s.characterId !== '10000075-anemo') continue;

@@ -31,6 +31,9 @@
 - **KQM パーサーの注意点**：gcsim 設定では `skill[hold=1]` だけでなく `skill[hold=15]`・`skill[hold=60]` のようにフレーム数が入るキャラ（早柚・シャルロット・綺良々・申鶴・鍾離・旅人風/水等）が多い。パーサーは `/\bhold\s*=\s*([1-9]\d*)/` で正の数値すべてを `e_hold` として扱う。
 - **モード保持アクション（`modeHoldAction.ts`）**：早柚の `hE(8.85s)` のように保持秒数が可変のスキルは、保持時間が長すぎると次周の CT・エネルギーが破綻する。
 - **派生アクションキー**：フリンズ（`e_spearstorm`, `q_special`）、ファルカ（`e_specialskill`）、マーヴィカ（`e_recastframestobike`, `e_recastframestoring`）、フィッシュル（`e_recast`）など、通常の `e`/`q` と別IDを持つキャラは `availableActions` との整合を必ず確認する。
+- **戦闘外の長押しスキル（エスコフィエ `e_hold`）**：エスコフィエの `e_hold` は戦闘用スキルでないため、gcsim では `key hold is invalid for action skill` でエラーになる。
+- **スキル再発射リソース要件（キィニチ）**：キィニチの廻狩貫鱗砲（`e` 再発動）は夜魂値 20 が必要（`N×2`〜`N×3` 直後では夜魂値 17〜18 不足で `Cannot use Scalespiker Cannon with N Nightsoul points, should be 20` エラーになる）。
+- **単水・無粒子キャラの Q なし辞書形（ムアラニ等）**：ムアラニは 60 族でも単水編成（ER 120%）では毎周 Q が回らず 60 秒超のエネルギー待ち→打ち切りになるため、辞書先頭に Q なしの `E→N×3〜4` 形を必ず用意する。
 
 ---
 

@@ -20,7 +20,7 @@
 
 - gcsim では、滞空・ジャンプ手段がない状態で `low_plunge` / `high_plunge` を呼ぶと実行エラーになる。
 - **前提を満たすケース**（`src/utils/plungePrerequisites.ts` / `src/data/plungeRules.ts`）：
-  1. 自力で跳躍するスキル直後：楓原万葉 `e`/`e_hold` → `hp`、アルハイゼン `e_hold` → `lp`、嘉明 `e` → `lp`/`hp`、ヴァレサ `e` → `lp`/`hp`、閑雲 `e` → `lp`/`hp`。
+  1. 自力で跳躍するスキル直後：楓原万葉 `e`/`e_hold` → `hp`、アルハイゼン `e_hold` → `lp`、嘉明 `e` → `lp`/`hp`、ヴァレサ `e` → `lp`/`hp`、閑雲 `e` → `lp`/`hp`（`plungeRules.ts` に未登録のキャラは空中状態のみ扱いとなり、嘉明の知識シード 300 件が全滅するため登録必須）。
   2. 跳躍バフ中：魈 `Q` 中、または **閑雲 `Q` 効果時間中** の `jump` → `hp`/`lp`。
 - これら以外のキャラに `hp`/`lp` を混ぜると全滅するため、辞書・近傍ともに `availableActions` と前提チェックを必ず通す。
 
@@ -34,6 +34,11 @@
 - **戦闘外の長押しスキル（エスコフィエ `e_hold`）**：エスコフィエの `e_hold` は戦闘用スキルでないため、gcsim では `key hold is invalid for action skill` でエラーになる。
 - **スキル再発射リソース要件（キィニチ）**：キィニチの廻狩貫鱗砲（`e` 再発動）は夜魂値 20 が必要（`N×2`〜`N×3` 直後では夜魂値 17〜18 不足で `Cannot use Scalespiker Cannon with N Nightsoul points, should be 20` エラーになる）。
 - **単水・無粒子キャラの Q なし辞書形（ムアラニ等）**：ムアラニは 60 族でも単水編成（ER 120%）では毎周 Q が回らず 60 秒超のエネルギー待ち→打ち切りになるため、辞書先頭に Q なしの `E→N×3〜4` 形を必ず用意する。
+- **固有モード・特殊コンボ遷移制約（スカーク・荒瀧一斗・放浪者・クロリンデ）**：
+  - **スカーク**：七相一閃状態中の `skill` 再使用は `skirk: cannot use skill in seven-phase flash` で失敗（探索失敗率 1.1% 未満）。
+  - **荒瀧一斗**：大剣の特殊重撃 `charge`（荒瀧逆袈裟）は通常動作するが、一部コンボ遷移で `aratakiitto: Saichi Slash into Saichi Slash is invalid`（2.2%）が発生する。
+  - **放浪者**：浮遊中の低空落下で `only plunge after skill ends`（4.7%）が発生する場合がある。
+  - **クロリンデ**：`CHARGE_REQUIRES_ATTACK` 対象かつ一部夜巡状態遷移で `need to use attack right before charge`（2.8%）が発生する場合がある。
 
 ---
 

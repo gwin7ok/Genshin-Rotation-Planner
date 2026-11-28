@@ -75,6 +75,11 @@ export const PLUNGE_RULES: Record<string, CharacterPlungeRules> = {
     low: { after: ['skill'], needs: t('messages:plunge.afterLeapSkill') },
     high: { after: ['skill'], needs: t('messages:plunge.afterLeapSkill') },
   },
+  // 嘉明: 元素スキル（瑞獣登楼）の直後なら、空中状態にならなくても低空・高空落下を実行できる
+  '10000092-pyro': {
+    low: { after: ['skill'], needs: t('messages:plunge.afterLeapSkill') },
+    high: { after: ['skill'], needs: t('messages:plunge.afterLeapSkill') },
+  },
 };
 
 /** 表に無いキャラの規則（空中状態のみ） */

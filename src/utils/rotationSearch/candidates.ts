@@ -11,6 +11,7 @@ import { macrosOf } from '../../masterdata/sequenceRules';
 import type { KnowledgeBundle } from '../../masterdata/knowledge/types';
 import { applicableArchetypes, canSupporterUseFreeNormal, canSupporterUseNormal, canSupporterUseTriggerNormal, canUseFavoniusOrElementNormal, isFavoniusWeapon } from './knowledgeSeeds';
 import { HOLD_FRAMES_ACTIONS } from '../gcsim/actionMapping';
+import { CHARGE_REQUIRES_ATTACK } from '../gcsim/chargeRules';
 import type { ActionFrames, CancelTarget, CharacterActionInstance, CharacterConfig, CharacterRole, Stint } from '../../types/genshin';
 
 export type SearchRole = CharacterRole;
@@ -483,6 +484,16 @@ export function neighborsOf(characters: CharacterConfig[], base: Candidate, hint
       if (cnt >= 4) return;
       loopCounts.set(cid, cnt);
     }
+    // 重撃直前に通常攻撃が必須のキャラに裸の重撃を含む並びは、評価前に弾く（タルタリヤの弓狙い撃ち・イアンサのスキル直後は除く）
+    if (plan.some(p => {
+      const gk = p.c.source?.gcsimKey;
+      if (!gk || gk === 'tartaglia' || !CHARGE_REQUIRES_ATTACK.has(gk)) return false;
+      return p.steps.some((s, idx) => {
+        if (s.split('@')[0] !== 'ca') return false;
+        const prev = idx > 0 ? p.steps[idx - 1].split('@')[0] : '';
+        return prev !== 'n' && !(gk === 'iansan' && prev === 'e');
+      });
+    })) return;
     const stints: Stint[] = [];
     for (const { c, steps } of plan) {
       const actions = steps.map(s => instance(c, s));

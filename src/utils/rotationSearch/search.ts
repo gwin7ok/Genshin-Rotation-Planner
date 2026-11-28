@@ -10,7 +10,7 @@ import { buildGcsimConfig } from '../gcsim/buildGcsimConfig';
 import { HOLD_FRAMES_ACTIONS } from '../gcsim/actionMapping';
 import { appGcsimExtras } from '../gcsim/appGcsimExtras';
 import { calculateRotation } from '../rotationCalculator';
-import { computeDps } from '../gcsim/dpsCalc';
+import { aggregateDps, summarizeDamage, type DpsResult, type DpsRun } from '../gcsim/dpsCalc';
 import { runGcsimSample } from '../gcsim/gcsimClient';
 import { describe, generateCandidatesAsync, mergeAdjacentStints, neighborsOf, type Candidate, type SearchRole } from './candidates';
 import { evaluateCandidates, evaluateCandidatesAsync, type ScoredCandidate } from './evaluate';
@@ -49,7 +49,7 @@ export interface SearchSettings {
   beamWidth?: number;
 }
 
-const DEFAULT_REFINE_BUDGET = 2000;
+const DEFAULT_REFINE_BUDGET = 1600;
 /** 探索中（④④b）の戦闘時間の上限（秒） */
 const EXPLORE_SECONDS = 60;
 /** 山登りの 1 回で試す近傍の数の上限 */
@@ -61,7 +61,7 @@ const REFINE_BATCH = 200;
 /** ダメージの割合がこれ未満のキャラ（アタッカー以外）の動作を、先に削ってみる */
 const LOW_SHARE = 0.06;
 /** 知識辞書の出発点があるとき、山登りする割り当ての下限（全体の最良に対する割合） */
-const DICT_GROUP_RATIO = 0.8;
+const DICT_GROUP_RATIO = 0.85;
 /** 上のキャラを狙った近傍を、1 回の山登りの測定に先に入れる最大数 */
 const FOCUS_MAX = 20;
 /** 許す CT 違反（CT 待ち）の数。gcsim が待ってから動くので、DPS は実測で正しく出る。決めた数を超える候補は捨てる（evaluate.ts の maxCtIssues） */
@@ -170,7 +170,7 @@ export interface SearchArgs {
   shouldCancel?: () => boolean;
 }
 
-interface QuickRun { sc: ScoredCandidate; dps?: number; sd?: number; particles?: ParticleInfo; energyWaits?: EnergyWaitInfo[]; truncated?: { count: number; worst: number }; /** キャラ ID → ダメージの割合（全体に対して） */ share?: Record<string, number>; error?: string }
+interface QuickRun { sc: ScoredCandidate; dps?: number; sd?: number; loopsUsed?: number; particles?: ParticleInfo; energyWaits?: EnergyWaitInfo[]; truncated?: { count: number; worst: number }; /** キャラ ID → ダメージの割合（全体に対して） */ share?: Record<string, number>; error?: string }
 
 const yieldToPaint = () => new Promise<void>(resolve => {
   setTimeout(resolve, 0);
@@ -212,9 +212,9 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
 
     // 1 候補ぶんの gcsim 実行。同時に動かす候補の数 = コア数 ÷ 1 候補の並列数
     // 候補から gcsim の設定を作る（実行用と、重複判定用で共通）
-    const buildCfgFor = (sc: ScoredCandidate, seconds: number, _final: boolean) => {
+    const buildCfgFor = (sc: ScoredCandidate, seconds: number, _final: boolean, loopsOverride?: number) => {
       const dps = args.dps;
-      const loopsUsed = dps ? dps.loops : 0;
+      const loopsUsed = dps ? (loopsOverride ?? dps.loops) : 0;
       // アプリの計算（長押しの秒数・所要時間など）を通した値を、gcsim に渡す。置いたあとの DPS 計算と同じ結果にするため
       const calc = calculateRotation(characters, sc.candidate.stints, { switchDelay: args.switchDelay, loopStartIndex: sc.candidate.loopStartIndex ?? 0, defHalt: args.defHalt });
       const cfg = buildGcsimConfig({
@@ -231,13 +231,14 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
     const rankScoreOf = (r: QuickRun, isFinal: boolean): number => {
       const dpsVal = r.dps ?? 0;
       let s = isFinal ? Math.max(0, dpsVal - 0.35 * (r.sd ?? 0)) : dpsVal;
+      const loopsDenom = Math.max(1, r.loopsUsed ?? args.dps?.loops ?? 3);
       if (r.truncated) {
-        const ratio = Math.max(0.1, r.truncated.worst / Math.max(1, args.dps?.loops ?? 3));
+        const ratio = Math.max(0.1, r.truncated.worst / loopsDenom);
         s *= 0.35 * ratio;
       }
       if (args.dps?.energy && r.energyWaits) {
         const totalWaitSec = r.energyWaits.reduce((sum, w) => sum + w.waits * (w.seconds ?? 0), 0);
-        const waitPerLoop = totalWaitSec / Math.max(1, (args.dps.loops ?? 3) - 1);
+        const waitPerLoop = totalWaitSec / Math.max(1, loopsDenom - 1);
         s *= 1 / (1 + Math.max(0, waitPerLoop - 0.3) * 0.12);
       }
       s *= 0.97 ** r.sc.ctIssues;
@@ -283,37 +284,160 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
       }
       return s;
     };
-    const runOne = async (sc: ScoredCandidate, runs: number, parallel: number, seconds: number, final: boolean): Promise<QuickRun> => {
-      const dps = args.dps;
-      const cfg = buildCfgFor(sc, seconds, final);
-      if (!cfg.runnable) return { sc, error: cfg.warnings.find(w => w.level === 'error')?.message ?? 'NOT_RUNNABLE' };
-      try {
-        const out = await computeDps({ config: cfg, runs, parallel, run: runGcsimSample, context: dps ? {} : { battleSeconds: seconds }, ...(dps ? { loops: dps.loops } : {}), shouldCancel: cancelled });
-        if (out.status === 'cancelled') return { sc, error: 'CANCELLED' };
-        if (out.status !== 'ok') return { sc, error: out.message || out.status };
-        return { sc, dps: out.result.dps.mean, sd: out.result.dps.sd, ...(out.result.truncated ? { truncated: out.result.truncated } : {}), share: Object.fromEntries(characters.map((c, i) => [c.id, out.result.byChar[i]?.share ?? 0])), particles: { total: out.result.particles.total, enemy: out.result.particles.enemy, energy: out.result.particles.energy, seconds: out.result.seconds, energyPerMember10s: out.result.seconds > 0 ? (out.result.particles.energy / Math.max(1, characters.length) / out.result.seconds) * 10 : 0, energyByChar10s: characters.map((c, i) => ({ characterId: c.id, energy10s: out.result.seconds > 0 ? ((out.result.particles.energyByChar[i] ?? 0) / out.result.seconds) * 10 : 0 })) }, energyWaits: characters.map((c, i) => ({ characterId: c.id, waits: out.result.byChar[i]?.energyWaits ?? 0, seconds: out.result.byChar[i]?.energyWaitSeconds ?? null })) };
-      } catch (e) {
-        return { sc, error: e instanceof Error ? e.message : String(e) };
+    const mergedKey = (sc: ScoredCandidate): string => {
+      const calc = calculateRotation(characters, sc.candidate.stints, { switchDelay: args.switchDelay, loopStartIndex: sc.candidate.loopStartIndex ?? 0, defHalt: args.defHalt });
+      const parts: string[] = [];
+      let prev: string | undefined;
+      for (const s of calc.calculatedStints) {
+        const realActs = s.actions.filter(a => a.type !== 'swap' && a.actionTypeId !== 'action_switch_char');
+        const acts = realActs.map((x, idx) => {
+          const nextType = realActs[idx + 1]?.type;
+          const normId = x.type === 'jump' && nextType !== 'plunge_low' && nextType !== 'plunge_high'
+            ? `${s.characterId}_dash`
+            : x.gcsimCommand || x.actionTypeId === '10000031-electro_e_recast'
+              ? `${s.characterId}_cmd:${x.gcsimCommand ?? 'skill[recast=1]'}`
+              : x.actionTypeId;
+          return normId + (x.durationManual && HOLD_FRAMES_ACTIONS.has(x.actionTypeId) ? `@${x.duration}` : '');
+        }).join(',');
+        if (prev === s.characterId) parts[parts.length - 1] += ',' + acts; else parts.push(s.characterId + ':' + acts);
+        prev = s.characterId;
       }
+      return parts.join('|') + '@' + (sc.candidate.loopStartIndex ?? 0);
     };
+    const mergedKeyCache = new Map<string, string>();
+    const getMergedKey = (sc: ScoredCandidate): string => {
+      let k = mergedKeyCache.get(sc.candidate.label);
+      if (k === undefined) { k = mergedKey(sc); mergedKeyCache.set(sc.candidate.label, k); }
+      return k;
+    };
+    const scriptKeyOfCfg = (cfg: ReturnType<typeof buildGcsimConfig>): string | undefined =>
+      cfg.runnable ? cfg.config.replace(/^(options\b[^\n;]*?\bduration=)\d+/m, '$1*') : undefined;
+    const scriptKey = (sc: ScoredCandidate): string | undefined => {
+      try { return scriptKeyOfCfg(buildCfgFor(sc, settings.battleSeconds, true)); } catch { return undefined; }
+    };
+    // 正規化スクリプト + 実行条件単位のサンプルキャッシュ（quick / cross / refine / cleanup / verify 間で再実行を防ぐ）
+    interface CachedSamples { runs: DpsRun[]; membersCount: number; error?: string }
+    const sampleCache = new Map<string, CachedSamples>();
+    const cacheKeyFor = (normScript: string, loopsUsed: number | undefined, seconds: number): string =>
+      `${loopsUsed ?? 't'}:${args.dps ? 'd' : seconds}:${args.energy ? 'e1' : 'e0'}|${normScript}`;
+    const toQuickRun = (sc: ScoredCandidate, res: DpsResult, loopsUsed?: number): QuickRun => ({
+      sc, dps: res.dps.mean, sd: res.dps.sd, ...(loopsUsed !== undefined ? { loopsUsed } : {}),
+      ...(res.truncated ? { truncated: res.truncated } : {}),
+      share: Object.fromEntries(characters.map((c, i) => [c.id, res.byChar[i]?.share ?? 0])),
+      particles: {
+        total: res.particles.total, enemy: res.particles.enemy, energy: res.particles.energy, seconds: res.seconds,
+        energyPerMember10s: res.seconds > 0 ? (res.particles.energy / Math.max(1, characters.length) / res.seconds) * 10 : 0,
+        energyByChar10s: characters.map((c, i) => ({ characterId: c.id, energy10s: res.seconds > 0 ? ((res.particles.energyByChar[i] ?? 0) / res.seconds) * 10 : 0 })),
+      },
+      energyWaits: characters.map((c, i) => ({ characterId: c.id, waits: res.byChar[i]?.energyWaits ?? 0, seconds: res.byChar[i]?.energyWaitSeconds ?? null })),
+    });
     // wanted: 成功がこの数に届くまで、後ろの候補で補う（gcsim が実行できない候補が混じるので、その分を減らさない）。items の最後まで試したら終わる
-    const mapLimit = async (items: ScoredCandidate[], runs: number, phase: SearchPhase, wanted = items.length, seconds = settings.battleSeconds, prog?: { base: number; total: number; fixed?: number; sub?: boolean }): Promise<QuickRun[]> => {
-      const parallel = Math.max(1, Math.min(runs, args.cores));
-      const concurrent = Math.max(1, Math.floor(args.cores / parallel));
+    // サンプル単位キュー + 正規化スクリプトキャッシュにより、コア遊休と再実行を防ぐ
+    const mapLimit = async (items: ScoredCandidate[], runs: number, phase: SearchPhase, wanted = items.length, seconds = settings.battleSeconds, prog?: { base: number; total: number; fixed?: number; sub?: boolean }, loopsOverride?: number): Promise<QuickRun[]> => {
+      const dps = args.dps;
+      const loopsUsed = dps ? (loopsOverride ?? dps.loops) : undefined;
+      const context = dps ? {} : { battleSeconds: seconds };
+      const targetRuns = Math.max(1, runs);
       const out: QuickRun[] = [];
-      let next = 0;
-      let done = 0;
+      let nextCand = 0;
       let okCount = 0;
-      // 進捗は、prog があれば、全体（base + この回の分 / total）で出す（山登りは、70 個ずつの回を繰り返すので、回ごとの「n / 70」ではなく、全体の予算で出す）
       const report = (d: number) => args.onProgress?.(prog ? { phase, done: Math.min(prog.total, prog.base + (prog.fixed ?? d)), total: prog.total, ...(prog.sub ? { subDone: d, subTotal: wanted } : {}) } : { phase, done: d, total: wanted });
       report(0);
-      await Promise.all(Array.from({ length: concurrent }, async () => {
-        while (next < items.length && okCount < wanted && !cancelled()) {
-          const i = next++;
-          const r = await runOne(items[i], runs, parallel, seconds, phase === 'verify');
-          out.push(r);
-          if (r.dps !== undefined) { okCount++; done = okCount; }
-          report(done);
+
+      interface Job {
+        sc: ScoredCandidate;
+        cfg: ReturnType<typeof buildGcsimConfig>;
+        ck: string;
+        entry: CachedSamples;
+        nextSeed: number;
+        completed: number;
+        failed?: string;
+        done: boolean;
+      }
+      const activeJobs: Job[] = [];
+      const inFlightCk = new Set<string>();
+      const finishJob = (j: Job) => {
+        if (j.done) return;
+        j.done = true;
+        inFlightCk.delete(j.ck);
+        const idx = activeJobs.indexOf(j);
+        if (idx >= 0) activeJobs.splice(idx, 1);
+        if (j.failed) {
+          out.push({ sc: j.sc, error: j.failed });
+        } else {
+          const res = aggregateDps(j.entry.runs.slice(0, targetRuns), j.entry.membersCount, loopsUsed);
+          out.push(toQuickRun(j.sc, res, loopsUsed));
+          okCount++;
+          report(okCount);
+        }
+      };
+
+      const openNextJob = (): Job | undefined => {
+        while (nextCand < items.length && okCount < wanted && !cancelled()) {
+          const sc = items[nextCand++];
+          const cfg = buildCfgFor(sc, seconds, phase === 'verify', loopsOverride);
+          if (!cfg.runnable) {
+            out.push({ sc, error: cfg.warnings.find(w => w.level === 'error')?.message ?? 'NOT_RUNNABLE' });
+            continue;
+          }
+          const normScript = scriptKeyOfCfg(cfg)!;
+          const ck = cacheKeyFor(normScript, loopsUsed, seconds);
+          if (inFlightCk.has(ck)) continue;
+          let entry = sampleCache.get(ck);
+          if (!entry) {
+            entry = { runs: [], membersCount: cfg.members.length };
+            sampleCache.set(ck, entry);
+          }
+          if (entry.error) {
+            out.push({ sc, error: entry.error });
+            continue;
+          }
+          if (entry.runs.length >= targetRuns) {
+            const res = aggregateDps(entry.runs.slice(0, targetRuns), entry.membersCount, loopsUsed);
+            out.push(toQuickRun(sc, res, loopsUsed));
+            okCount++;
+            report(okCount);
+            continue;
+          }
+          const job: Job = { sc, cfg, ck, entry, nextSeed: entry.runs.length + 1, completed: entry.runs.length, done: false };
+          inFlightCk.add(ck);
+          activeJobs.push(job);
+          return job;
+        }
+        return undefined;
+      };
+
+      const nextTask = (): { job: Job; seed: number } | undefined => {
+        for (const j of activeJobs) {
+          if (!j.failed && !j.done && j.nextSeed <= targetRuns) {
+            return { job: j, seed: j.nextSeed++ };
+          }
+        }
+        const j = openNextJob();
+        if (!j || j.nextSeed > targetRuns) return undefined;
+        return { job: j, seed: j.nextSeed++ };
+      };
+
+      const workerCount = Math.max(1, args.cores);
+      await Promise.all(Array.from({ length: workerCount }, async () => {
+        while (!cancelled()) {
+          const task = nextTask();
+          if (!task) break;
+          const { job, seed } = task;
+          try {
+            const r = await runGcsimSample(job.cfg.config, seed);
+            if (r.status !== 'ok') {
+              job.failed = r.message || r.status;
+              job.entry.error = job.failed;
+            } else {
+              job.entry.runs[seed - 1] = summarizeDamage(r.logs, job.entry.membersCount, context);
+            }
+          } catch (e) {
+            job.failed = e instanceof Error ? e.message : String(e);
+            job.entry.error = job.failed;
+          }
+          job.completed++;
+          if (job.failed || job.completed >= targetRuns) finishJob(job);
         }
       }));
       return out;
@@ -394,8 +518,25 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
     // 知識辞書の出発点があるときは、総当たりの出発点を減らす（辞書の出発点が、全部そろった形を持つので、広く浅く測る量を減らせる）
     // 辞書の出発点のうち、編成の全員が出場する形だけを数える（一部の人しか辞書にないと、出発点が偏って、予算を絞ると探索が悪化する。胡桃・夜蘭・行秋・鍾離で 36.5k → 13.7k）
     const dictSeeds = args.knowledge ? seedOrdered.filter(sc => !(args.extraSeeds ?? []).some(x => describe(characters, x.stints, x.loopStartIndex) === sc.candidate.label) && characters.every(c => sc.candidate.stints.some(st => st.characterId === c.id))).length : 0;
-    const r1 = await mapLimit(poolDedup.slice(0, keep1Eff * 3), settings.runs1, 'quick', keep1Eff, exploreSeconds);
-    if (cancelled()) return { status: 'cancelled' };
+    const quickWanted = dictSeeds > 0 && !args.seedsOnly ? Math.min(keep1Eff, Math.max(150, Math.round(keep1Eff * 0.6))) : keep1Eff;
+    // runs1 >= 2 のときは 1 回先行実行し、各グループ暫定最良の 75% 以上のみ残り runs1 - 1 回を追加実行する（sampleCache で 1 回目を流用）
+    const r1First = await mapLimit(poolDedup.slice(0, quickWanted * 3), settings.runs1 >= 2 ? 1 : settings.runs1, 'quick', quickWanted, exploreSeconds);
+    let r1 = r1First;
+    if (settings.runs1 >= 2 && !cancelled()) {
+      const groupMax = new Map<string, number>();
+      for (const r of r1First) {
+        if (r.dps === undefined) continue;
+        const g = groupOf(r.sc);
+        const s = rankScoreOf(r, false);
+        if (s > (groupMax.get(g) ?? 0)) groupMax.set(g, s);
+      }
+      const promote = r1First.filter(r => r.dps !== undefined && rankScoreOf(r, false) >= (groupMax.get(groupOf(r.sc)) ?? 0) * 0.75).map(r => r.sc);
+      if (promote.length > 0) {
+        const promoted = await mapLimit(promote, settings.runs1, 'quick', promote.length, exploreSeconds);
+        const promoByLabel = new Map(promoted.map(r => [r.sc.candidate.label, r]));
+        r1 = r1First.map(r => promoByLabel.get(r.sc.candidate.label) ?? r);
+      }
+    }
     const ok1 = r1.filter(r => r.dps !== undefined);
     const quickFailed: Record<string, number> = {};
     for (const r of r1) if (r.dps === undefined) quickFailed[r.error ?? '?'] = (quickFailed[r.error ?? '?'] ?? 0) + 1;
@@ -433,7 +574,7 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
     const bestOfGroup = (g: string): number => Math.max(0, ...r1.filter(r => r.dps !== undefined && groupOf(r.sc) === g).map(r => rankScoreOf(r, false)));
     const bestAll = Math.max(0, ...[...byGroup.keys()].map(bestOfGroup));
     const climbGroups = [...byGroup.keys()].filter(g => dictSeeds === 0 || args.seedsOnly || bestOfGroup(g) >= bestAll * DICT_GROUP_RATIO);
-    const budget = Math.round((settings.refineBudget ?? DEFAULT_REFINE_BUDGET) * Math.min(2, Math.max(1, climbGroups.length / 3)));
+    const budget = Math.round((settings.refineBudget ?? DEFAULT_REFINE_BUDGET) * Math.min(1.5, Math.max(1, climbGroups.length / 3)));
     if (budget > 0 && !cancelled()) {
       const tried = new Set<string>(r1.map(r => r.sc.candidate.label));
       let used = 0;
@@ -453,8 +594,11 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
       };
       for (let round = 0; round < 24 && used < budget && !cancelled(); round++) {
         let progressed = false;
+        const curGlobalBest = Math.max(0, ...groups.map(gg => { const b = bestIn(gg); return b ? rankScoreOf(b, false) : 0; }));
         for (const g of groups) {
-          if ((stale.get(g) ?? 0) >= STALE_LIMIT || used >= budget || cancelled()) continue;
+          const gBest0 = bestIn(g);
+          const gStaleLimit = gBest0 && rankScoreOf(gBest0, false) < curGlobalBest * 0.92 ? 1 : STALE_LIMIT;
+          if ((stale.get(g) ?? 0) >= gStaleLimit || used >= budget || cancelled()) continue;
           const start = nextStart(g);
           if (!start) { stale.set(g, 99); continue; }
           expanded.add(start.sc.candidate.label);
@@ -463,15 +607,15 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
           const lowShare = start.share ? characters.filter(c => groupOf(start.sc).split('+').indexOf(c.id) < 0 && (start.share![c.id] ?? 1) < LOW_SHARE).map(c => c.id) : [];
           for (const n of neighborsOf(characters, start.sc.candidate, { lowShare, knowledge: args.knowledge })) if (!tried.has(n.label)) pool.set(n.label, n);
           if (pool.size === 0) { stale.set(g, 99); continue; }
-          const ev2 = evaluateCandidates(characters, [...pool.values()], { switchDelay: args.switchDelay, defHalt: args.defHalt, maxCtIssues: TOLERATED_CT_ISSUES });
+          const ev2Raw = evaluateCandidates(characters, [...pool.values()], { switchDelay: args.switchDelay, defHalt: args.defHalt, maxCtIssues: TOLERATED_CT_ISSUES });
           for (const c of pool.keys()) tried.add(c);
           // 近傍は操作の種類（入れ替え・移動・分割・消去・差し込みなど）ごとに簡易スコア順に並べ、種類を順に回って均等に取る（簡易スコアは当てにならないので、上位だけだと、ある種類の近傍が全く測られない）
           const limit = Math.min(refineBatch, budget - used);
           const byOp = new Map<string, ScoredCandidate[]>();
-          for (const sc of ev2.scored) { const k = sc.candidate.op ?? '?'; const l = byOp.get(k); if (l) l.push(sc); else byOp.set(k, [sc]); }
+          for (const sc of ev2Raw.scored) { const k = sc.candidate.op ?? '?'; const l = byOp.get(k); if (l) l.push(sc); else byOp.set(k, [sc]); }
           const batch: ScoredCandidate[] = [];
           // ダメージの割合が小さいキャラを狙った近傍を、先に最大 FOCUS_MAX 個入れる
-          for (const sc of ev2.scored) if (sc.candidate.focus && batch.length < Math.min(FOCUS_MAX, limit)) { batch.push(sc); byOp.get(sc.candidate.op ?? '?')?.splice(byOp.get(sc.candidate.op ?? '?')!.indexOf(sc), 1); }
+          for (const sc of ev2Raw.scored) if (sc.candidate.focus && batch.length < Math.min(FOCUS_MAX, limit)) { batch.push(sc); byOp.get(sc.candidate.op ?? '?')?.splice(byOp.get(sc.candidate.op ?? '?')!.indexOf(sc), 1); }
           for (let i = 0; batch.length < limit; i++) {
             let any = false;
             for (const l of byOp.values()) if (i < l.length && batch.length < limit) { batch.push(l[i]); any = true; }
@@ -481,10 +625,15 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
           progressed = true;
           const before = rankScoreOf(bestIn(g)!, false);
           const startRank = rankScoreOf(start, false);
-          // 先に 1 回だけ回して、明らかに悪い候補（その割り当ての最良の 85% 未満）を落とし、残りだけ決めた回数で測り直す（1 回の値は、ばらつきが大きいので、落とす基準は緩め）
-          const first = await mapLimit(batch, 1, 'refine', batch.length, exploreSeconds, { base: used, total: budget });
-          const keepSc = first.filter(r => r.dps !== undefined && rankScoreOf(r, false) >= startRank * REFINE_PREFILTER).map(r => r.sc);
-          const rr = settings.runs1 <= 1 ? first : await mapLimit(keepSc, settings.runs1, 'refine', keepSc.length, exploreSeconds, { base: used, total: budget, fixed: batch.length, sub: true });
+          // 先に短い周数（または 1 回）で明らかに悪い候補を落とし、通過分のみフル周数・指定回数で測り直す
+          const useShortPre = !!args.dps && args.dps.loops >= 4;
+          const preLoops = useShortPre ? 2 : undefined;
+          const first = await mapLimit(batch, 1, 'refine', batch.length, exploreSeconds, { base: used, total: budget }, preLoops);
+          const preThreshold = useShortPre ? 0.80 : REFINE_PREFILTER;
+          const keepSc = first.filter(r => r.dps !== undefined && rankScoreOf(r, false) >= startRank * preThreshold).map(r => r.sc);
+          const rr = (settings.runs1 <= 1 && !useShortPre)
+            ? first
+            : (keepSc.length > 0 ? await mapLimit(keepSc, settings.runs1, 'refine', keepSc.length, exploreSeconds, { base: used, total: budget, fixed: batch.length, sub: true }) : []);
           used += batch.length;
           args.onProgress?.({ phase: 'refine', done: Math.min(used, budget), total: budget });
           r1.push(...rr);
@@ -516,37 +665,11 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
     // 出場の分け方だけが違う（同じキャラの隣り合う出場を 1 つにすると同じ並びになる）候補や、
     // 同じ位置の硬直キャンセルがダッシュ（_dash）か落下攻撃に繋がらないジャンプ（_jump）かだけ違う候補、
     // あるいはモード中の再押し（フィッシュルのオズ配置直し等）で実際に gcsim に渡る命令（gcsimCommand）が同じ候補は、1 つにまとめる（上位が実質同じ回転の微差で埋まるのを避ける）
-    const mergedKey = (sc: ScoredCandidate): string => {
-      const calc = calculateRotation(characters, sc.candidate.stints, { switchDelay: args.switchDelay, loopStartIndex: sc.candidate.loopStartIndex ?? 0, defHalt: args.defHalt });
-      const parts: string[] = [];
-      let prev: string | undefined;
-      for (const s of calc.calculatedStints) {
-        const realActs = s.actions.filter(a => a.type !== 'swap' && a.actionTypeId !== 'action_switch_char');
-        const acts = realActs.map((x, idx) => {
-          const nextType = realActs[idx + 1]?.type;
-          const normId = x.type === 'jump' && nextType !== 'plunge_low' && nextType !== 'plunge_high'
-            ? `${s.characterId}_dash`
-            : x.gcsimCommand || x.actionTypeId === '10000031-electro_e_recast'
-              ? `${s.characterId}_cmd:${x.gcsimCommand ?? 'skill[recast=1]'}`
-              : x.actionTypeId;
-          return normId + (x.durationManual && HOLD_FRAMES_ACTIONS.has(x.actionTypeId) ? `@${x.duration}` : '');
-        }).join(',');
-        if (prev === s.characterId) parts[parts.length - 1] += ',' + acts; else parts.push(s.characterId + ':' + acts);
-        prev = s.characterId;
-      }
-      return parts.join('|') + '@' + (sc.candidate.loopStartIndex ?? 0);
-    };
     const seenKeys = new Set<string>();
     // 安全網: gcsim に渡るスクリプトが同じ候補（アプリの計算上の長さだけが違うもの。options duration= の推定余裕時間の差は除く）は、DPS の高い方（先に来る方）の 1 件にまとめる
     const seenScripts = new Set<string>();
-    const scriptKey = (sc: ScoredCandidate): string | undefined => {
-      try {
-        const cfg = buildCfgFor(sc, settings.battleSeconds, true);
-        return cfg.runnable ? cfg.config.replace(/^(options\b[^\n;]*?\bduration=)\d+/m, '$1*') : undefined;
-      } catch { return undefined; }
-    };
     let stage2 = [...okAll].sort((x, y) => rankScoreOf(y, false) - rankScoreOf(x, false)).filter(r => {
-      const k = mergedKey(r.sc);
+      const k = getMergedKey(r.sc);
       if (seenKeys.has(k)) return false;
       seenKeys.add(k);
       const sk = scriptKey(r.sc);
@@ -555,8 +678,8 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
     }).slice(0, Math.max(1, settings.keep2)).map(r => ({ ...r.sc, candidate: mergeAdjacentStints(characters, r.sc.candidate) }));
     // 「いまのローテーション」（最初の出発点）は、上位に入らなくても、順位に載せて比べられるようにする
     const ownRun = args.keepFirstSeed ? okAll.find(r => r.sc.candidate.id === 'seed0') : undefined;
-    const ownKey = ownRun ? mergedKey(ownRun.sc) : undefined;
-    if (ownRun && !stage2.some(x => mergedKey(x) === ownKey)) stage2 = [...stage2, { ...ownRun.sc, candidate: mergeAdjacentStints(characters, ownRun.sc.candidate) }];
+    const ownKey = ownRun ? getMergedKey(ownRun.sc) : undefined;
+    if (ownRun && !stage2.some(x => getMergedKey(x) === ownKey)) stage2 = [...stage2, { ...ownRun.sc, candidate: mergeAdjacentStints(characters, ownRun.sc.candidate) }];
     // 最終検証前のクリーンアップパス（オッカムの剃刀）: 上位 8 件からゴミ手（末尾 dash/jump、サポーター不要 N、先頭単独 N）を削った版を検証に追加
     {
       const cleanCands: Candidate[] = [];
@@ -619,10 +742,10 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
       }
       if (cleanCands.length > 0) {
         const evClean = evaluateCandidates(characters, cleanCands, { switchDelay: args.switchDelay, defHalt: args.defHalt, maxCtIssues: TOLERATED_CT_ISSUES });
-        const stageKeys = new Set(stage2.map(mergedKey));
+        const stageKeys = new Set(stage2.map(getMergedKey));
         const stageScripts = new Set(stage2.map(scriptKey).filter((x): x is string => x !== undefined));
         for (const sc of evClean.scored) {
-          const k = mergedKey(sc);
+          const k = getMergedKey(sc);
           if (stageKeys.has(k)) continue;
           const sk = scriptKey(sc);
           if (sk !== undefined && stageScripts.has(sk)) continue;
@@ -632,12 +755,23 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
         }
       }
     }
-    const r2 = (await mapLimit(stage2, settings.runs2, 'verify')).filter(r => r.dps !== undefined);
+    let r2: QuickRun[];
+    if (settings.runs2 >= 4 && stage2.length > 12) {
+      // verify 2段階化: まず 2 回で全候補を評価し、上位 12 件または暫定 1 位の 90% 以上のみ runs2 まで追加実行する（sampleCache で 1〜2 回目は再利用）
+      const vPre = (await mapLimit(stage2, 2, 'verify')).filter(r => r.dps !== undefined);
+      if (cancelled()) return { status: 'cancelled' };
+      vPre.sort((x, y) => rankScoreOf(y, false) - rankScoreOf(x, false));
+      const vTop = vPre[0] ? rankScoreOf(vPre[0], false) : 0;
+      const vKeep = vPre.filter((r, i) => i < 12 || rankScoreOf(r, false) >= vTop * 0.90 || (ownKey !== undefined && getMergedKey(r.sc) === ownKey)).map(r => r.sc);
+      r2 = (await mapLimit(vKeep, settings.runs2, 'verify')).filter(r => r.dps !== undefined);
+    } else {
+      r2 = (await mapLimit(stage2, settings.runs2, 'verify')).filter(r => r.dps !== undefined);
+    }
     if (cancelled()) return { status: 'cancelled' };
     if (r2.length === 0) return { status: 'error', message: 'ALL_FAILED' };
     const results: SearchResultItem[] = r2
       .sort((x, y) => rankScoreOf(y, true) - rankScoreOf(x, true))
-      .map(r => ({ candidate: r.sc.candidate, dps: r.dps!, sd: r.sd!, totalSeconds: r.sc.totalSeconds, score: r.sc.score, ...(r.particles ? { particles: r.particles } : {}), ...(r.energyWaits && args.dps?.energy ? { energyWaits: r.energyWaits, loops: args.dps.loops } : {}), ...(r.truncated ? { truncated: r.truncated } : {}), ...(r.sc.ctIssues > 0 ? { ctIssues: r.sc.ctIssues } : {}), ...(ownKey !== undefined && mergedKey(r.sc) === ownKey ? { isCurrent: true } : {}) }));
+      .map(r => ({ candidate: r.sc.candidate, dps: r.dps!, sd: r.sd!, totalSeconds: r.sc.totalSeconds, score: r.sc.score, ...(r.particles ? { particles: r.particles } : {}), ...(r.energyWaits && args.dps?.energy ? { energyWaits: r.energyWaits, loops: args.dps.loops } : {}), ...(r.truncated ? { truncated: r.truncated } : {}), ...(r.sc.ctIssues > 0 ? { ctIssues: r.sc.ctIssues } : {}), ...(ownKey !== undefined && getMergedKey(r.sc) === ownKey ? { isCurrent: true } : {}) }));
     return {
       status: 'ok', results, elapsedMs: Date.now() - t0, spearman, bestQuickScoreRank, groupBest: [...groupBestMap.values()],
       counts: { candidates: candidates.length, rejected: ev.rejected, rejectedBy: ev.rejectedBy, scored: ev.scored.length, quick: r1.length, quickOk: okAll.length, quickFailed },

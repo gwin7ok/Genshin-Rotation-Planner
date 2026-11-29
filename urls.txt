@@ -363,6 +363,7 @@ https://raw.githubusercontent.com/gwin7ok/Genshin-Rotation-Planner/main/docs/gcs
 https://raw.githubusercontent.com/gwin7ok/Genshin-Rotation-Planner/main/docs/gcsim-integration/phase-9-auto-rotation-search/phase6-1-untested-gimmicks-result.md
 https://raw.githubusercontent.com/gwin7ok/Genshin-Rotation-Planner/main/docs/gcsim-integration/phase-9-auto-rotation-search/phase6-2-dynamic-knowledge-result.md
 https://raw.githubusercontent.com/gwin7ok/Genshin-Rotation-Planner/main/docs/gcsim-integration/phase-9-auto-rotation-search/phase6-3-browser-ux-result.md
+https://raw.githubusercontent.com/gwin7ok/Genshin-Rotation-Planner/main/docs/gcsim-integration/phase-9-auto-rotation-search/phase6-4-diversity-and-furina-probe.md
 https://raw.githubusercontent.com/gwin7ok/Genshin-Rotation-Planner/main/docs/gcsim-integration/phase-9-auto-rotation-search/plan.md
 https://raw.githubusercontent.com/gwin7ok/Genshin-Rotation-Planner/main/"docs/gcsim-integration/phase-9-auto-rotation-search/\345\244\226\351\203\250\343\203\255\343\203\274\343\203\206\343\203\274\343\202\267\343\203\247\343\203\263\350\252\277\346\237\273.md"
 https://raw.githubusercontent.com/gwin7ok/Genshin-Rotation-Planner/main/"docs/gcsim-integration/phase-9-auto-rotation-search/\345\275\271\345\211\262\343\201\256\344\270\213\346\233\270\343\201\215.md"

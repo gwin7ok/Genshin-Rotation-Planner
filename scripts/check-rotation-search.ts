@@ -158,6 +158,33 @@ const hasE2Q = (list: any[]) => list.some(c => c.stints.some((s: any) => s.chara
 assert.equal(hasE2Q(sacCands), true, '祭礼サポーターは E×2+Q 候補を生成できる');
 assert.equal(hasE2Q(nonSacCands), false, '非祭礼サポーターは E×2+Q 候補を生成しない');
 
+// holdTune 近傍生成: 保持時間ステップ(@sec)がある時のみ生成され、無い時は 0 件
+const sayuM = master.find(c => c.name === '早柚');
+assert.ok(sayuM, '早柚がマスターにある');
+const sayuC = { ...structuredClone(sayuM), ...cs.defaultEquipmentFor(sayuM.id, { weapons, artifacts }), customStats: cs.defaultCustomStatsFor(sayuM.id) };
+const sayuHoldStint = cand.stintOf(sayuC, ['q', 'e_hold@7.0'], 'sayu_h');
+assert.ok(sayuHoldStint, '早柚 e_hold@7.0 が作れる');
+const sayuCand = { id: 'sh', label: 'sayu', assignment: { [sayuC.id]: 'supporter' }, targetSeconds: 0, stints: [sayuHoldStint], loopStartIndex: 0 };
+const holdNeighbors = cand.neighborsOf([sayuC], sayuCand).filter((x: any) => x.op === 'holdTune');
+assert.ok(holdNeighbors.length >= 4, '保持時間ステップがあれば holdTune 近傍が生成される');
+assert.ok(holdNeighbors.some((x: any) => x.stints[0].actions.some((a: any) => a.duration === 7.5)), '+0.5s の holdTune が生成される');
+const noHoldNeighbors = cand.neighborsOf(party, r.scored[0].candidate).filter((x: any) => x.op === 'holdTune');
+assert.equal(noHoldNeighbors.length, 0, '保持時間ステップが無ければ holdTune 近傍は 0 件');
+
+// loopOrderKeyOf / maxPerLoopOrder: lead 1 手違いのループ重複を圧縮
+const lLeadX = makeCand('lx', [['X', ['e']], ['A', ['e']], ['B', ['q']]], 1);
+const lLeadY = makeCand('ly', [['Y', ['e']], ['A', ['e']], ['B', ['q']]], 1);
+const lNoLead = makeCand('ln', [['A', ['e', 'dash']], ['B', ['q']]], 0);
+const lDiffLoop = makeCand('ld', [['B', ['q']], ['A', ['e']]], 0);
+assert.equal(search.loopOrderKeyOf(lLeadX), search.loopOrderKeyOf(lLeadY), 'lead 違いでも loop 順が同じなら同一 loopOrderKey');
+assert.equal(search.loopOrderKeyOf(lLeadX), search.loopOrderKeyOf(lNoLead), 'lead 有無でも loop 順が同じなら同一 loopOrderKey');
+assert.notEqual(search.loopOrderKeyOf(lLeadX), search.loopOrderKeyOf(lDiffLoop), 'loop 順が違えば別 loopOrderKey');
+const loopPicked = search.selectWithDiversity([lLeadX, lLeadY, lNoLead, lDiffLoop], {
+  limit: 3, maxPerOrder: 2, maxPerLoopOrder: 2, maxPerNoCancel: 1,
+  orderKeyOf: search.orderKeyOf, loopOrderKeyOf: search.loopOrderKeyOf, noCancelKeyOf: search.noCancelKeyOf, dedupKeyOf: (c: any) => c.id,
+});
+assert.deepEqual(loopPicked.map((c: any) => c.id), ['lx', 'ly', 'ld'], 'maxPerLoopOrder により lead 違いループ重複が抑えられ別ループが選出される');
+
 console.log(`OK: 割り当て ${assignments.length} 通り・候補 ${a.length} 個・評価を通った ${r.scored.length}/${a.length} 個・プリセット/途中採用/多様性枠OK`);
 await server.close();
 process.exit(0);

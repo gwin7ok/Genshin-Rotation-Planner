@@ -658,6 +658,27 @@ export function neighborsOf(characters: CharacterConfig[], base: Candidate, hint
         const pl = clone(); pl[si].steps[i] = step; make(pl, 'hold');
       }
     }
+    // holdTune: @sec を持つ保持時間ステップに対し ±0.5 / ±1.0 / ±1.5 秒の微調整近傍を生成
+    for (let i = 0; i < n; i++) {
+      if (!p.steps[i].includes('@')) continue;
+      const [base0, rawSec] = p.steps[i].split('@');
+      const sec = Number(rawSec);
+      const d = defOf(p.c, base0);
+      if (!Number.isFinite(sec) || !d || d.cooldownStart?.from !== 'holdEnd' || !HOLD_FRAMES_ACTIONS.has(d.id)) continue;
+      const maxHold = Math.min(10, Math.max(1, Math.ceil(d.holdInFrames ?? (HOLD_FRAMES_ACTIONS.get(d.id) ?? 60) / 60)));
+      const baseMotion = Math.max(0.05, d.defaultDuration - (d.holdInFrames ?? 0));
+      const minSeconds = Math.max(0.1, Number(baseMotion.toFixed(1)));
+      const maxSeconds = Number((baseMotion + maxHold).toFixed(1));
+      const seenSec = new Set<number>();
+      for (const delta of [-1.5, -1.0, -0.5, 0.5, 1.0, 1.5]) {
+        const nextSec = Number(Math.min(maxSeconds, Math.max(minSeconds, sec + delta)).toFixed(1));
+        if (Math.abs(nextSec - sec) <= 0.1 || seenSec.has(nextSec)) continue;
+        seenSec.add(nextSec);
+        const step = `${base0}@${nextSec}`;
+        if (step === p.steps[i]) continue;
+        const pl = clone(); pl[si].steps[i] = step; make(pl, 'holdTune');
+      }
+    }
     // 差し込む
     // 差し込む動作の語彙: 基本（e / q / ca / n / e_recast）+ そのキャラが持つ、ほかのアクション全部（ダッシュ・ジャンプ・落下・長押し・特殊スキルなど。手組みでは、ダッシュキャンセルや長押しが使われている）
     const vocabulary = [...NEIGHBOR_STEPS, ...p.c.availableActions.map(a => a.id.slice(p.c.id.length + 1)).filter(s => !NEIGHBOR_STEPS.includes(s))];

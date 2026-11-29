@@ -98,6 +98,17 @@ export function orderKeyOf(candidate: Pick<Candidate, 'stints' | 'loopStartIndex
   return `lead:${ids.slice(0, loopMerged).join('>')}|loop:${ids.slice(loopMerged).join('>')}`;
 }
 
+/** 周回部のみの出場順骨格キー（初動 lead 1 手違いによる重複を抑える） */
+export function loopOrderKeyOf(candidate: Pick<Candidate, 'stints' | 'loopStartIndex'>): string {
+  const loopIdx0 = candidate.loopStartIndex ?? 0;
+  const loopIds: string[] = [];
+  for (let i = loopIdx0; i < candidate.stints.length; i++) {
+    const cid = candidate.stints[i].characterId;
+    if (loopIds.length === 0 || loopIds[loopIds.length - 1] !== cid) loopIds.push(cid);
+  }
+  return `loop:${loopIds.join('>')}`;
+}
+
 /** キャンセル（dash / jump）の微差を吸収した行動骨格キー（連続同一キャラを結合） */
 export function noCancelKeyOf(candidate: Pick<Candidate, 'stints' | 'loopStartIndex'>): string {
   const loopIdx0 = candidate.loopStartIndex ?? 0;
@@ -127,8 +138,10 @@ export function selectWithDiversity<T>(
   opts: {
     limit: number;
     maxPerOrder: number;
+    maxPerLoopOrder?: number;
     maxPerNoCancel?: number;
     orderKeyOf: (item: T) => string;
+    loopOrderKeyOf?: (item: T) => string;
     noCancelKeyOf: (item: T) => string;
     dedupKeyOf: (item: T) => string;
   },
@@ -138,6 +151,7 @@ export function selectWithDiversity<T>(
   const picked: T[] = [];
   const pickedKeys = new Set<string>();
   const orderCounts = new Map<string, number>();
+  const loopOrderCounts = new Map<string, number>();
   const noCancelCounts = new Map<string, number>();
 
   for (const item of items) {
@@ -148,10 +162,13 @@ export function selectWithDiversity<T>(
     if ((noCancelCounts.get(nk) ?? 0) >= maxNoCancel) continue;
     const ok = opts.orderKeyOf(item);
     if ((orderCounts.get(ok) ?? 0) >= opts.maxPerOrder) continue;
+    const lk = opts.loopOrderKeyOf ? opts.loopOrderKeyOf(item) : undefined;
+    if (lk !== undefined && opts.maxPerLoopOrder !== undefined && (loopOrderCounts.get(lk) ?? 0) >= opts.maxPerLoopOrder) continue;
     picked.push(item);
     pickedKeys.add(dk);
     noCancelCounts.set(nk, (noCancelCounts.get(nk) ?? 0) + 1);
     orderCounts.set(ok, (orderCounts.get(ok) ?? 0) + 1);
+    if (lk !== undefined) loopOrderCounts.set(lk, (loopOrderCounts.get(lk) ?? 0) + 1);
   }
 
   if (picked.length < limit) {
@@ -222,6 +239,8 @@ export interface SearchResultItem {
   truncated?: { count: number; worst: number };
   /** 許容された CT 違反数 */
   ctIssues?: number;
+  /** キャラ ID → ダメージ割合（0〜1） */
+  share?: Record<string, number>;
 }
 
 export interface SearchCounts {
@@ -669,7 +688,7 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
       const results: SearchResultItem[] = items
         .filter(r => r.dps !== undefined)
         .sort((x, y) => rankScoreOf(y, true) - rankScoreOf(x, true))
-        .map(r => ({ candidate: r.sc.candidate, dps: r.dps!, sd: r.sd!, totalSeconds: r.sc.totalSeconds, score: r.sc.score, ...(r.particles ? { particles: r.particles } : {}), ...(r.energyWaits && args.dps?.energy ? { energyWaits: r.energyWaits, loops: args.dps.loops } : {}), ...(r.truncated ? { truncated: r.truncated } : {}), ...(r.sc.ctIssues > 0 ? { ctIssues: r.sc.ctIssues } : {}), ...(ownKey0 !== undefined && getMergedKey(r.sc) === ownKey0 ? { isCurrent: true } : {}) }));
+        .map(r => ({ candidate: r.sc.candidate, dps: r.dps!, sd: r.sd!, totalSeconds: r.sc.totalSeconds, score: r.sc.score, ...(r.particles ? { particles: r.particles } : {}), ...(r.energyWaits && args.dps?.energy ? { energyWaits: r.energyWaits, loops: args.dps.loops } : {}), ...(r.truncated ? { truncated: r.truncated } : {}), ...(r.sc.ctIssues > 0 ? { ctIssues: r.sc.ctIssues } : {}), ...(r.share ? { share: r.share } : {}), ...(ownKey0 !== undefined && getMergedKey(r.sc) === ownKey0 ? { isCurrent: true } : {}) }));
       return {
         status: 'ok', results, elapsedMs: Date.now() - t0, ...(sp !== undefined ? { spearman: sp } : {}), ...(bestQ !== undefined ? { bestQuickScoreRank: bestQ } : {}), ...(gBest ? { groupBest: gBest } : {}), ...(isStoppedEarly ? { stoppedEarly: true } : {}),
         counts: { candidates: candidates.length, rejected: ev.rejected, rejectedBy: ev.rejectedBy, scored: ev.scored.length, quick: quickCount, quickOk: quickOkCount, quickFailed },
@@ -689,8 +708,10 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
       const top = selectWithDiversity(dedup, {
         limit: 10,
         maxPerOrder: 2,
+        maxPerLoopOrder: 3,
         maxPerNoCancel: 1,
         orderKeyOf: r => orderKeyOf(r.sc.candidate),
+        loopOrderKeyOf: r => loopOrderKeyOf(r.sc.candidate),
         noCancelKeyOf: r => noCancelKeyOf(r.sc.candidate),
         dedupKeyOf: r => getMergedKey(r.sc),
       }).map(r => ({ ...r, sc: { ...r.sc, candidate: mergeAdjacentStints(characters, r.sc.candidate) } }));
@@ -961,8 +982,10 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
     const finalOut = selectWithDiversity(dedupFinal, {
       limit: 10,
       maxPerOrder: 2,
+      maxPerLoopOrder: 3,
       maxPerNoCancel: 1,
       orderKeyOf: r => orderKeyOf(r.sc.candidate),
+      loopOrderKeyOf: r => loopOrderKeyOf(r.sc.candidate),
       noCancelKeyOf: r => noCancelKeyOf(r.sc.candidate),
       dedupKeyOf: r => getMergedKey(r.sc),
     });

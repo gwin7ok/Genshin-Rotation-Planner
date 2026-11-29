@@ -1115,6 +1115,10 @@ export default function App() {
           updateStints(next);
           setLoopStartIndex(loopStart);
         }}
+        onOpenErDialog={() => {
+          setIsSearchOpen(false);
+          setIsEnergyRechargeOpen(true);
+        }}
       />
 
       {/* gcsim 設定文 */}

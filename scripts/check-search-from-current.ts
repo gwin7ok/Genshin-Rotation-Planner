@@ -49,6 +49,18 @@ const plain = await searchRotation({ ...base, keepFirstSeed: false });
 assert.equal(plain.status, 'ok');
 assert.ok(plain.results.every((x: any) => !x.isCurrent), 'keepFirstSeed を付けないと、印は付かない');
 
+// shouldStopEarly でも isCurrent（ownKey）が保護されること
+let stopNow = false;
+const earlyOut = await searchRotation({
+  ...base,
+  keepFirstSeed: true,
+  shouldStopEarly: () => stopNow,
+  onProgress: (p: any) => { if (typeof p.bestDps === 'number' && p.bestDps > 0) stopNow = true; },
+});
+assert.equal(earlyOut.status, 'ok', 'fromCurrent の shouldStopEarly でも ok で返る');
+assert.equal(earlyOut.stoppedEarly, true, 'stoppedEarly: true が付く');
+assert.ok(earlyOut.results.some((x: any) => x.isCurrent), 'fromCurrent の途中採用でも isCurrent が保持される');
+
 console.log(`OK: 出発点 1 つ・順位 ${out.results.length} 件・いまのローテーション ${Math.round(current[0].dps)}（1 位 ${Math.round(out.results[0].dps)}）`);
 await server.close();
 process.exit(0);

@@ -29,6 +29,8 @@ interface AutoSearchDialogProps {
   /** いまガントチャートにあるローテーション（「いまのローテーションから探索」の出発点） */
   currentStints: Stint[];
   currentLoopStartIndex: number;
+  /** 探索結果から 1 位を設定したうえでチャージ効率計算ダイアログを開く */
+  onOpenErDialog?: () => void;
 }
 
 const num = (s: string, fb: number, min: number, max: number): number => {
@@ -48,7 +50,7 @@ const errorText = (message: string): string => {
 };
 
 /** ローテーション自動探索（フェーズ 9）: 編成の役割から候補を作り、gcsim で DPS の高い順に並べて、1 位をガントチャートに置く */
-export const AutoSearchDialog: React.FC<AutoSearchDialogProps> = ({ isOpen, onClose, characters, database, switchDelay, defHalt, hurt, onApply, currentStints, currentLoopStartIndex }) => {
+export const AutoSearchDialog: React.FC<AutoSearchDialogProps> = ({ isOpen, onClose, characters, database, switchDelay, defHalt, hurt, onApply, currentStints, currentLoopStartIndex, onOpenErDialog }) => {
   const [keep1, setKeep1] = useState(String(DEFAULT_SEARCH_SETTINGS.keep1));
   const [runs1, setRuns1] = useState(String(DEFAULT_SEARCH_SETTINGS.runs1));
   const [refineBatch, setRefineBatch] = useState(String(DEFAULT_SEARCH_SETTINGS.refineBatch ?? 200));
@@ -358,6 +360,8 @@ export const AutoSearchDialog: React.FC<AutoSearchDialogProps> = ({ isOpen, onCl
 
           {outcome && (() => {
             const top = outcome.results[0];
+            const currentItem = outcome.results.find(x => x.isCurrent);
+            const currentDps = currentItem?.dps;
             const loops = top?.loops ?? cond.settingsNow().loops;
             const hasTruncated = !!top?.truncated;
             const waitItems = cond.energy && top?.energyWaits && loops >= 2 ? top.energyWaits : [];
@@ -371,6 +375,29 @@ export const AutoSearchDialog: React.FC<AutoSearchDialogProps> = ({ isOpen, onCl
               const c = members.find(x => x.id === w.characterId);
               return c ? charName(c) : w.characterId;
             })).join(t('gcsim:search.energyWaitSep'));
+            const openErBtn = top && onOpenErDialog ? (
+              <button
+                type="button"
+                data-testid="search-apply-and-open-er"
+                onClick={() => { setApplied(0); onApply(stintsForApp(top.candidate.stints), top.candidate.loopStartIndex ?? 0); onOpenErDialog(); }}
+                className="mt-1.5 inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 font-bold text-[11px]"
+              >
+                {t('gcsim:search.applyAndOpenEr')}
+              </button>
+            ) : null;
+            const shareLine = (share?: Record<string, number>): React.ReactNode => {
+              if (!share) return null;
+              const items = Object.entries(share)
+                .map(([cid, ratio]) => ({ cid, pct: Math.round(ratio * 100) }))
+                .filter(x => x.pct > 0)
+                .sort((a, b) => b.pct - a.pct)
+                .map(x => {
+                  const c = members.find(m => m.id === x.cid);
+                  return t('gcsim:search.shareItem', { name: c ? charName(c) : x.cid, pct: x.pct });
+                });
+              if (items.length === 0) return null;
+              return <div className="text-[11px] text-slate-400 mt-0.5" data-testid="search-share-line">{t('gcsim:search.shareBreakdown', { items: items.join(t('gcsim:search.shareSep')) })}</div>;
+            };
             return (
             <div className="space-y-2">
               <h4 className="text-xs font-bold text-slate-200">{t('gcsim:search.resultTitle')}</h4>
@@ -381,14 +408,16 @@ export const AutoSearchDialog: React.FC<AutoSearchDialogProps> = ({ isOpen, onCl
               )}
               <p className="text-xs text-slate-400">{t('gcsim:search.summary', { candidates: outcome.counts.candidates, rejected: outcome.counts.rejected, quick: outcome.counts.quick, seconds: (outcome.elapsedMs / 1000).toFixed(1) })}</p>
               {hasTruncated && top?.truncated && (
-                <p className="text-xs text-rose-200 bg-rose-950/40 border border-rose-500/40 rounded-lg px-2.5 py-1.5" data-testid="search-diag-truncated">
-                  {t('gcsim:search.diagTruncated', { loops, worst: top.truncated.worst })}
-                </p>
+                <div className="text-xs text-rose-200 bg-rose-950/40 border border-rose-500/40 rounded-lg px-2.5 py-1.5" data-testid="search-diag-truncated">
+                  <p>{t('gcsim:search.diagTruncated', { loops, worst: top.truncated.worst })}</p>
+                  {openErBtn}
+                </div>
               )}
               {showWaitBanner && (
-                <p className="text-xs text-amber-200 bg-amber-950/40 border border-amber-500/40 rounded-lg px-2.5 py-1.5" data-testid="search-diag-energy-wait">
-                  {t('gcsim:search.diagEnergyWait', { chars: waitCharText, totalWait: totalWaitPerLoop.toFixed(1) })}
-                </p>
+                <div className="text-xs text-amber-200 bg-amber-950/40 border border-amber-500/40 rounded-lg px-2.5 py-1.5" data-testid="search-diag-energy-wait">
+                  <p>{t('gcsim:search.diagEnergyWait', { chars: waitCharText, totalWait: totalWaitPerLoop.toFixed(1) })}</p>
+                  {openErBtn}
+                </div>
               )}
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
@@ -403,13 +432,23 @@ export const AutoSearchDialog: React.FC<AutoSearchDialogProps> = ({ isOpen, onCl
                     </tr>
                   </thead>
                   <tbody>
-                    {outcome.results.map((r, i) => ({ r, i })).filter(({ r, i }) => i < 10 || r.isCurrent).sort((a, b) => Number(!!b.r.isCurrent) - Number(!!a.r.isCurrent) || a.i - b.i).map(({ r, i }) => (
+                    {outcome.results.map((r, i) => ({ r, i })).filter(({ r, i }) => i < 10 || r.isCurrent).sort((a, b) => Number(!!b.r.isCurrent) - Number(!!a.r.isCurrent) || a.i - b.i).map(({ r, i }) => {
+                      const diff = currentDps !== undefined && currentDps > 0 && !r.isCurrent ? Math.round(r.dps - currentDps) : null;
+                      const diffPct = diff !== null && currentDps ? ((r.dps - currentDps) / currentDps) * 100 : null;
+                      return (
                       <tr key={`${r.candidate.id}_${i}`} className={`border-t border-slate-800 ${applied === i ? 'bg-violet-950/40' : ''}`}>
                         <td className="px-2 py-1.5 text-slate-300 font-bold">{i + 1}</td>
-                        <td className="px-2 py-1.5 text-right font-mono text-rose-300">{Math.round(r.dps).toLocaleString()} <span className="text-slate-500">±{Math.round(r.sd).toLocaleString()}</span></td>
+                        <td className="px-2 py-1.5 text-right font-mono text-rose-300">
+                          <div>{Math.round(r.dps).toLocaleString()} <span className="text-slate-500">±{Math.round(r.sd).toLocaleString()}</span></div>
+                          {diff !== null && diffPct !== null && (
+                            <div className={`text-[11px] ${diff >= 0 ? 'text-emerald-300' : 'text-slate-400'}`} data-testid="search-dps-diff">
+                              {`${diff >= 0 ? '+' : ''}${diff.toLocaleString()} (${diff >= 0 ? '+' : ''}${diffPct.toFixed(1)}%)`}
+                            </div>
+                          )}
+                        </td>
                         <td className="px-2 py-1.5 text-right font-mono text-slate-400">{r.totalSeconds.toFixed(1)}s</td>
                         <td className="px-2 py-1.5 text-right font-mono text-slate-300" title={r.particles ? [...r.particles.energyByChar10s.map(x => `${charName(members.find(c => c.id === x.characterId) ?? { name: x.characterId })}: ${x.energy10s.toFixed(1)}`), t('gcsim:search.particlesDetail', { own: (r.particles.total - r.particles.enemy).toFixed(0), enemy: r.particles.enemy.toFixed(0), seconds: r.particles.seconds.toFixed(0) })].join(String.fromCharCode(10)) : undefined}>{r.particles && r.particles.seconds > 0 ? r.particles.energyPerMember10s.toFixed(1) : '-'}</td>
-                        <td className="px-2 py-1.5 text-slate-300 break-words"><span className="font-mono break-words" title={r.candidate.label}>{resultNotations[i] ?? ''}</span>{energyWaitLine(r)}</td>
+                        <td className="px-2 py-1.5 text-slate-300 break-words"><span className="font-mono break-words" title={r.candidate.label}>{resultNotations[i] ?? ''}</span>{shareLine(r.share)}{energyWaitLine(r)}</td>
                         <td className="px-2 py-1.5 text-right">
                           {applied === i ? (
                             <span className="inline-flex items-center gap-1 text-emerald-300"><Check className="w-3.5 h-3.5" />{t('gcsim:search.applied')}</span>
@@ -420,7 +459,8 @@ export const AutoSearchDialog: React.FC<AutoSearchDialogProps> = ({ isOpen, onCl
                           )}
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

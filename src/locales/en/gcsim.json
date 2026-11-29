@@ -352,6 +352,10 @@
     },
     "diagTruncated": "Even the #1 candidate was truncated at loop {{worst}} of {{loops}}. The rotation may be failing to sustain due to energy shortage. Raise Energy Recharge (ER) or check \"Energy Recharge Calc\".",
     "diagEnergyWait": "Burst energy waits detected ({{chars}} · total {{totalWait}} s/loop). Energy shortage may be lengthening the rotation or forcing a compromise. Raise ER, equip Favonius weapons, or check \"Energy Recharge Calc\".",
+    "shareBreakdown": "DPS share: {{items}}",
+    "shareItem": "{{name}} {{pct}}%",
+    "shareSep": " / ",
+    "applyAndOpenEr": "Apply #1 & open ER Calc",
     "phase": {
       "generate": "Building candidates…",
       "quick": "Stage 1: narrowing candidates ({{done}} / {{total}})",

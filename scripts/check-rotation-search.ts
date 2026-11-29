@@ -113,6 +113,40 @@ assert.ok(stopOutcome.results.length >= 1, '暫定結果が 1 件以上返る');
 assert.ok(sawBestDps, 'onProgress で bestDps が通知される');
 assert.ok(sawElapsedMs, 'onProgress で elapsedMs が通知される');
 
-console.log(`OK: 割り当て ${assignments.length} 通り・候補 ${a.length} 個・評価を通った ${r.scored.length}/${a.length} 個・プリセット/途中採用OK`);
+// 多様性枠（orderKeyOf / noCancelKeyOf / selectWithDiversity）
+const makeCand = (id: string, stints: Array<[string, string[]]>, loopStartIndex = 0) => ({
+  id,
+  stints: stints.map(([cid, acts], si) => ({
+    id: `${id}_s${si}`,
+    characterId: cid,
+    actions: acts.map((a, ai) => ({ id: `${id}_a${si}_${ai}`, actionTypeId: `${cid}_${a}`, type: a === 'dash' ? 'dash' : a === 'jump' ? 'jump' : 'skill', name: a, shortName: a, duration: 1 })),
+  })),
+  loopStartIndex,
+});
+const cA1 = makeCand('a1', [['A', ['e', 'dash']], ['B', ['e', 'q']]]);
+const cA1Clone = makeCand('a1d', [['A', ['e']], ['B', ['e', 'q', 'jump']]]); // cA1 と同一 noCancelKey
+const cA2 = makeCand('a2', [['A', ['e', 'q']], ['B', ['e', 'q']]]); // cA1 と同一 orderKey、別 noCancelKey
+const cA3 = makeCand('a3', [['A', ['e', 'n']], ['B', ['e', 'q']]]); // cA1 と同一 orderKey（3件目）
+const cB1 = makeCand('b1', [['B', ['e', 'q']], ['A', ['e']]]); // 別 orderKey
+assert.equal(search.orderKeyOf(cA1), search.orderKeyOf(cA2), '同じ出場順は同一 orderKey');
+assert.notEqual(search.orderKeyOf(cA1), search.orderKeyOf(cB1), '異なる出場順は別 orderKey');
+assert.equal(search.noCancelKeyOf(cA1), search.noCancelKeyOf(cA1Clone), 'dash/jump 差のみは同一 noCancelKey');
+assert.notEqual(search.noCancelKeyOf(cA1), search.noCancelKeyOf(cA2), '別行動は別 noCancelKey');
+
+const picked = search.selectWithDiversity([cA1, cA1Clone, cA2, cA3, cB1], {
+  limit: 3, maxPerOrder: 2, maxPerNoCancel: 1,
+  orderKeyOf: search.orderKeyOf, noCancelKeyOf: search.noCancelKeyOf, dedupKeyOf: (c: any) => c.id,
+});
+assert.deepEqual(picked.map((c: any) => c.id), ['a1', 'a2', 'b1'], '1位を保ちつつ noCancelKey クローン除去・同一 orderKey 上限で別 orderKey を選出');
+
+// Pass 2 フォールバック補充: 別 orderKey が少ないときは limit まで補充される
+const fallbackPicked = search.selectWithDiversity([cA1, cA1Clone, cA2, cA3], {
+  limit: 4, maxPerOrder: 2, maxPerNoCancel: 1,
+  orderKeyOf: search.orderKeyOf, noCancelKeyOf: search.noCancelKeyOf, dedupKeyOf: (c: any) => c.id,
+});
+assert.equal(fallbackPicked.length, 4, '別出場順が足りない場合は Pass 2 で limit 件まで補充される');
+assert.equal(fallbackPicked[0].id, 'a1', 'フォールバック時も 1 位は変わらない');
+
+console.log(`OK: 割り当て ${assignments.length} 通り・候補 ${a.length} 個・評価を通った ${r.scored.length}/${a.length} 個・プリセット/途中採用/多様性枠OK`);
 await server.close();
 process.exit(0);

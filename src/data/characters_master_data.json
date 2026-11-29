@@ -38071,6 +38071,7 @@
     "weaponType": "sword",
     "rarity": 5,
     "roles": [
+      "subAttacker",
       "supporter"
     ],
     "avatarUrl": "https://enka.network/ui/UI_AvatarIcon_Furina.png",

@@ -85,6 +85,87 @@ export const SEARCH_PRESETS: Record<SearchPresetId, SearchSettings> = {
 
 export const DEFAULT_SEARCH_SETTINGS: SearchSettings = SEARCH_PRESETS.standard;
 
+/** 出場順骨格キー（連続同一キャラを結合し、初動・周回境界ごとにキャラ ID 列を表す） */
+export function orderKeyOf(candidate: Pick<Candidate, 'stints' | 'loopStartIndex'>): string {
+  const loopIdx0 = candidate.loopStartIndex ?? 0;
+  const ids: string[] = [];
+  let loopMerged = 0;
+  for (let i = 0; i < candidate.stints.length; i++) {
+    const cid = candidate.stints[i].characterId;
+    if (i === loopIdx0) loopMerged = ids.length > 0 && ids[ids.length - 1] === cid ? ids.length - 1 : ids.length;
+    if (ids.length === 0 || ids[ids.length - 1] !== cid) ids.push(cid);
+  }
+  return `lead:${ids.slice(0, loopMerged).join('>')}|loop:${ids.slice(loopMerged).join('>')}`;
+}
+
+/** キャンセル（dash / jump）の微差を吸収した行動骨格キー（連続同一キャラを結合） */
+export function noCancelKeyOf(candidate: Pick<Candidate, 'stints' | 'loopStartIndex'>): string {
+  const loopIdx0 = candidate.loopStartIndex ?? 0;
+  const parts: Array<{ cid: string; acts: string }> = [];
+  let loopMerged = -1;
+  for (let i = 0; i < candidate.stints.length; i++) {
+    const s = candidate.stints[i];
+    const nonCancel = s.actions.filter(a => a.type !== 'dash' && a.type !== 'jump' && !a.actionTypeId.endsWith('_dash') && !a.actionTypeId.endsWith('_jump'));
+    const kept = nonCancel.length > 0 ? nonCancel : s.actions;
+    const acts = kept.map(a => a.actionTypeId + (a.durationManual ? `@${a.duration}` : '')).join(',');
+    const samePrev = parts.length > 0 && parts[parts.length - 1].cid === s.characterId;
+    if (i >= loopIdx0 && loopMerged < 0) loopMerged = samePrev ? parts.length - 1 : parts.length;
+    if (samePrev) parts[parts.length - 1].acts += ',' + acts;
+    else parts.push({ cid: s.characterId, acts });
+  }
+  const safeLoop = loopMerged < 0 ? 0 : loopMerged;
+  return parts.map(p => `${p.cid}:${p.acts}`).join('|') + '@' + safeLoop;
+}
+
+/**
+ * 出場順の多様性を保ちつつ上位候補を選出する 2 パス選定:
+ * - Pass 1: 同一 noCancelKey を maxPerNoCancel 件（既定 1）、同一 orderKey を maxPerOrder 件までに制限して limit 件を集める
+ * - Pass 2: Pass 1 で limit 件に満たない場合のみ、未選出の高スコア候補から補充する
+ */
+export function selectWithDiversity<T>(
+  items: T[],
+  opts: {
+    limit: number;
+    maxPerOrder: number;
+    maxPerNoCancel?: number;
+    orderKeyOf: (item: T) => string;
+    noCancelKeyOf: (item: T) => string;
+    dedupKeyOf: (item: T) => string;
+  },
+): T[] {
+  const limit = Math.max(1, opts.limit);
+  const maxNoCancel = opts.maxPerNoCancel ?? 1;
+  const picked: T[] = [];
+  const pickedKeys = new Set<string>();
+  const orderCounts = new Map<string, number>();
+  const noCancelCounts = new Map<string, number>();
+
+  for (const item of items) {
+    if (picked.length >= limit) break;
+    const dk = opts.dedupKeyOf(item);
+    if (pickedKeys.has(dk)) continue;
+    const nk = opts.noCancelKeyOf(item);
+    if ((noCancelCounts.get(nk) ?? 0) >= maxNoCancel) continue;
+    const ok = opts.orderKeyOf(item);
+    if ((orderCounts.get(ok) ?? 0) >= opts.maxPerOrder) continue;
+    picked.push(item);
+    pickedKeys.add(dk);
+    noCancelCounts.set(nk, (noCancelCounts.get(nk) ?? 0) + 1);
+    orderCounts.set(ok, (orderCounts.get(ok) ?? 0) + 1);
+  }
+
+  if (picked.length < limit) {
+    for (const item of items) {
+      if (picked.length >= limit) break;
+      const dk = opts.dedupKeyOf(item);
+      if (pickedKeys.has(dk)) continue;
+      picked.push(item);
+      pickedKeys.add(dk);
+    }
+  }
+  return picked;
+}
+
 export type SearchPhase = 'generate' | 'quick' | 'refine' | 'verify';
 
 export interface SearchProgress {
@@ -597,14 +678,22 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
     const buildEarlyFromPool = (pool: QuickRun[]): SearchOutcome => {
       const seenK = new Set<string>();
       const seenS = new Set<string>();
-      const top = [...pool].filter(r => r.dps !== undefined).sort((x, y) => rankScoreOf(y, false) - rankScoreOf(x, false)).filter(r => {
+      const dedup = [...pool].filter(r => r.dps !== undefined).sort((x, y) => rankScoreOf(y, false) - rankScoreOf(x, false)).filter(r => {
         const k = getMergedKey(r.sc);
         if (seenK.has(k)) return false;
         seenK.add(k);
         const sk = scriptKey(r.sc);
         if (sk !== undefined) { if (seenS.has(sk)) return false; seenS.add(sk); }
         return true;
-      }).slice(0, 10).map(r => ({ ...r, sc: { ...r.sc, candidate: mergeAdjacentStints(characters, r.sc.candidate) } }));
+      });
+      const top = selectWithDiversity(dedup, {
+        limit: 10,
+        maxPerOrder: 2,
+        maxPerNoCancel: 1,
+        orderKeyOf: r => orderKeyOf(r.sc.candidate),
+        noCancelKeyOf: r => noCancelKeyOf(r.sc.candidate),
+        dedupKeyOf: r => getMergedKey(r.sc),
+      }).map(r => ({ ...r, sc: { ...r.sc, candidate: mergeAdjacentStints(characters, r.sc.candidate) } }));
       if (args.keepFirstSeed) {
         const own = pool.find(r => r.sc.candidate.id === 'seed0' && r.dps !== undefined);
         if (own && !top.some(x => getMergedKey(x.sc) === getMergedKey(own.sc))) {
@@ -747,14 +836,23 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
     const seenKeys = new Set<string>();
     // 安全網: gcsim に渡るスクリプトが同じ候補（アプリの計算上の長さだけが違うもの。options duration= の推定余裕時間の差は除く）は、DPS の高い方（先に来る方）の 1 件にまとめる
     const seenScripts = new Set<string>();
-    let stage2 = [...okAll].sort((x, y) => rankScoreOf(y, false) - rankScoreOf(x, false)).filter(r => {
+    const dedupStage2 = [...okAll].sort((x, y) => rankScoreOf(y, false) - rankScoreOf(x, false)).filter(r => {
       const k = getMergedKey(r.sc);
       if (seenKeys.has(k)) return false;
       seenKeys.add(k);
       const sk = scriptKey(r.sc);
       if (sk !== undefined) { if (seenScripts.has(sk)) return false; seenScripts.add(sk); }
       return true;
-    }).slice(0, Math.max(1, settings.keep2)).map(r => ({ ...r.sc, candidate: mergeAdjacentStints(characters, r.sc.candidate) }));
+    });
+    const keep2Limit = Math.max(1, settings.keep2);
+    let stage2 = selectWithDiversity(dedupStage2, {
+      limit: keep2Limit,
+      maxPerOrder: keep2Limit <= 6 ? 2 : 3,
+      maxPerNoCancel: 1,
+      orderKeyOf: r => orderKeyOf(r.sc.candidate),
+      noCancelKeyOf: r => noCancelKeyOf(r.sc.candidate),
+      dedupKeyOf: r => getMergedKey(r.sc),
+    }).map(r => ({ ...r.sc, candidate: mergeAdjacentStints(characters, r.sc.candidate) }));
     // 「いまのローテーション」（最初の出発点）は、上位に入らなくても、順位に載せて比べられるようにする
     const ownRun = args.keepFirstSeed ? okAll.find(r => r.sc.candidate.id === 'seed0') : undefined;
     const ownKey = ownRun ? getMergedKey(ownRun.sc) : undefined;
@@ -850,7 +948,29 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
     if (cancelled()) return { status: 'cancelled' };
     if (stopEarly()) return buildEarlyFromPool(r2.length > 0 ? r2 : okAll);
     if (r2.length === 0) return { status: 'error', message: 'ALL_FAILED' };
-    return buildOutcome(r2, false, r1.length, okAll.length, spearman, bestQuickScoreRank, [...groupBestMap.values()]);
+    const seenFinalK = new Set<string>();
+    const seenFinalS = new Set<string>();
+    const dedupFinal = [...r2].sort((x, y) => rankScoreOf(y, true) - rankScoreOf(x, true)).filter(r => {
+      const k = getMergedKey(r.sc);
+      if (seenFinalK.has(k)) return false;
+      seenFinalK.add(k);
+      const sk = scriptKey(r.sc);
+      if (sk !== undefined) { if (seenFinalS.has(sk)) return false; seenFinalS.add(sk); }
+      return true;
+    });
+    const finalOut = selectWithDiversity(dedupFinal, {
+      limit: 10,
+      maxPerOrder: 2,
+      maxPerNoCancel: 1,
+      orderKeyOf: r => orderKeyOf(r.sc.candidate),
+      noCancelKeyOf: r => noCancelKeyOf(r.sc.candidate),
+      dedupKeyOf: r => getMergedKey(r.sc),
+    });
+    if (args.keepFirstSeed && ownRun) {
+      const ownFinal = r2.find(r => getMergedKey(r.sc) === ownKey);
+      if (ownFinal && !finalOut.some(x => getMergedKey(x.sc) === ownKey)) finalOut.push(ownFinal);
+    }
+    return buildOutcome(finalOut, false, r1.length, okAll.length, spearman, bestQuickScoreRank, [...groupBestMap.values()]);
   } catch (e) {
     return { status: 'error', message: e instanceof Error ? e.message : String(e) };
   }

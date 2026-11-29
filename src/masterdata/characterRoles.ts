@@ -100,7 +100,7 @@ export const CHARACTER_ROLES: Record<string, CharacterRole[]> = {
   '10000086-cryo': ['attacker'], // リオセスリ
   '10000087-hydro': ['attacker'], // ヌヴィレット
   '10000088-cryo': ['supporter'], // シャルロット
-  '10000089-hydro': ['supporter'], // フリーナ
+  '10000089-hydro': ['subAttacker', 'supporter'], // フリーナ
   '10000090-pyro': ['supporter'], // シュヴルーズ
   '10000091-geo': ['attacker'], // ナヴィア
   '10000092-pyro': ['attacker'], // 嘉明

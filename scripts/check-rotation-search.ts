@@ -10,10 +10,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createServer } from 'vite';
+import { useNodeGcsim } from './gcsim-node.ts';
 
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } });
 const cand = await server.ssrLoadModule('/src/utils/rotationSearch/candidates.ts');
 const ev = await server.ssrLoadModule('/src/utils/rotationSearch/evaluate.ts');
+const search = await server.ssrLoadModule('/src/utils/rotationSearch/search.ts');
 const cs = await server.ssrLoadModule('/src/utils/customStats.ts');
 
 const master: any[] = JSON.parse(fs.readFileSync('src/data/characters_master_data.json', 'utf8'));
@@ -65,6 +67,52 @@ for (let i = 1; i < r.scored.length; i++) assert.ok(r.scored[i - 1].score >= r.s
 const again = ev.evaluateCandidates(party, r.scored.map((s: any) => s.candidate), {});
 assert.equal(again.rejected, 0, '通った候補を、もう一度評価しても、捨てられない');
 
-console.log(`OK: 割り当て ${assignments.length} 通り・候補 ${a.length} 個・評価を通った ${r.scored.length}/${a.length} 個`);
+// プリセットの計算量順
+const { quick, standard, thorough } = search.SEARCH_PRESETS;
+assert.ok(quick.keep1 < standard.keep1 && standard.keep1 < thorough.keep1, 'keep1 は quick < standard < thorough');
+assert.ok(quick.keep2 < standard.keep2 && standard.keep2 < thorough.keep2, 'keep2 は quick < standard < thorough');
+assert.ok((quick.refineBudget ?? 0) < (standard.refineBudget ?? 0) && (standard.refineBudget ?? 0) < (thorough.refineBudget ?? 0), 'refineBudget は quick < standard < thorough');
+assert.deepEqual(search.DEFAULT_SEARCH_SETTINGS, standard, '既定設定は standard プリセット');
+
+// 途中採用（shouldStopEarly）＆ 暫定1位・経過時間の進捗通知
+await useNodeGcsim(server);
+const kidx = JSON.parse(fs.readFileSync('public/knowledge/index.json', 'utf8')).chars;
+const knowledge: Record<string, any> = Object.fromEntries(
+  party.filter(c => kidx[c.id] && fs.existsSync(`public/knowledge/${kidx[c.id]}`))
+    .map(c => [c.id, JSON.parse(fs.readFileSync(`public/knowledge/${kidx[c.id]}`, 'utf8'))])
+);
+let stopEarly = false;
+let sawBestDps = false;
+let sawElapsedMs = false;
+const stopOutcome = await search.searchRotation({
+  characters: party,
+  roles,
+  weapons,
+  artifacts,
+  settings: { ...quick, keep1: 4, runs1: 1, refineBudget: 0, keep2: 4, runs2: 2 },
+  switchDelay: 0.5,
+  defHalt: true,
+  cores: 2,
+  knowledge,
+  seedsOnly: true,
+  shouldStopEarly: () => stopEarly,
+  onProgress: (p: any) => {
+    if (typeof p.bestDps === 'number' && p.bestDps > 0) {
+      sawBestDps = true;
+      stopEarly = true;
+    }
+    if (typeof p.elapsedMs === 'number' && p.elapsedMs >= 0) {
+      sawElapsedMs = true;
+    }
+  },
+});
+if (stopOutcome.status !== 'ok') console.error('stopOutcome:', stopOutcome);
+assert.equal(stopOutcome.status, 'ok', 'shouldStopEarly でも ok で返る');
+assert.equal(stopOutcome.stoppedEarly, true, 'stoppedEarly: true が設定される');
+assert.ok(stopOutcome.results.length >= 1, '暫定結果が 1 件以上返る');
+assert.ok(sawBestDps, 'onProgress で bestDps が通知される');
+assert.ok(sawElapsedMs, 'onProgress で elapsedMs が通知される');
+
+console.log(`OK: 割り当て ${assignments.length} 通り・候補 ${a.length} 個・評価を通った ${r.scored.length}/${a.length} 個・プリセット/途中採用OK`);
 await server.close();
 process.exit(0);

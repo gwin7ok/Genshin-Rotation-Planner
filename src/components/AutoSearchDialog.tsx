@@ -14,7 +14,7 @@ import { effectiveRoles, loadRoleOverrides, normalizeRoles, ROLE_ORDER } from '.
 import { knowledgeSource } from '../utils/knowledge/source';
 import { expandGroupedStints } from '../utils/actionGroups';
 import { Stepper } from './Stepper';
-import { DEFAULT_SEARCH_SETTINGS, searchRotation, stintsForApp, type SearchOutcome, type SearchProgress, type SearchSettings } from '../utils/rotationSearch/search';
+import { DEFAULT_SEARCH_SETTINGS, SEARCH_PRESETS, searchRotation, stintsForApp, type SearchOutcome, type SearchPresetId, type SearchProgress, type SearchSettings } from '../utils/rotationSearch/search';
 
 interface AutoSearchDialogProps {
   isOpen: boolean;
@@ -64,8 +64,11 @@ export const AutoSearchDialog: React.FC<AutoSearchDialogProps> = ({ isOpen, onCl
   const [outcome, setOutcome] = useState<Extract<SearchOutcome, { status: 'ok' }> | null>(null);
   /** 置いている候補（outcome.results の番号） */
   const [applied, setApplied] = useState<number | null>(null);
+  const [stoppingEarly, setStoppingEarly] = useState(false);
   const cancelRef = useRef(false);
+  const stopEarlyRef = useRef(false);
   const cond = useDpsConditions();
+  const cores = useMemo(() => wasmParallelism(), [isOpen]);
   // 開くたびに、保存した DPS 計算の設定を読む（DPS 計算と共有）
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (isOpen) cond.loadSaved(); }, [isOpen]);
@@ -112,9 +115,31 @@ export const AutoSearchDialog: React.FC<AutoSearchDialogProps> = ({ isOpen, onCl
     runs2: num(runs2, DEFAULT_SEARCH_SETTINGS.runs2, 1, 200),
     maxCandidates: DEFAULT_SEARCH_SETTINGS.maxCandidates,
     refineBatch: num(refineBatch, DEFAULT_SEARCH_SETTINGS.refineBatch ?? 200, 10, 400),
-    refineBudget: num(refineBudget, DEFAULT_SEARCH_SETTINGS.refineBudget ?? 2000, 0, 5000),
+    refineBudget: num(refineBudget, DEFAULT_SEARCH_SETTINGS.refineBudget ?? 1600, 0, 5000),
     beamWidth: num(beamWidth, DEFAULT_SEARCH_SETTINGS.beamWidth ?? 8, 1, 20),
   });
+
+  const applyPreset = (id: SearchPresetId) => {
+    const p = SEARCH_PRESETS[id];
+    setKeep1(String(p.keep1));
+    setRuns1(String(p.runs1));
+    setRefineBatch(String(p.refineBatch ?? 200));
+    setRefineBudget(String(p.refineBudget ?? 1600));
+    setBeamWidth(String(p.beamWidth ?? 8));
+    setKeep2(String(p.keep2));
+    setRuns2(String(p.runs2));
+  };
+
+  const activePreset: SearchPresetId | null = (['quick', 'standard', 'thorough'] as const).find(id => {
+    const p = SEARCH_PRESETS[id];
+    return Number(keep1) === p.keep1
+      && Number(runs1) === p.runs1
+      && Number(refineBatch) === (p.refineBatch ?? 200)
+      && Number(refineBudget) === (p.refineBudget ?? 1600)
+      && Number(beamWidth) === (p.beamWidth ?? 8)
+      && Number(keep2) === p.keep2
+      && Number(runs2) === p.runs2;
+  }) ?? null;
 
   const start = async () => {
     const dpsSettings = cond.settingsNow();
@@ -143,11 +168,13 @@ export const AutoSearchDialog: React.FC<AutoSearchDialogProps> = ({ isOpen, onCl
       defHalt,
       hurt,
       dps: { loops: dpsSettings.loops, energy: dpsSettings.energy, particles: dpsSettings.particles, enemies: dpsSettings.enemies },
-      cores: wasmParallelism(),
+      cores,
       onProgress: p => { flushSync(() => setProgress(p)); },
       shouldCancel: () => cancelRef.current,
+      shouldStopEarly: () => stopEarlyRef.current,
     });
     setRunning(false);
+    setStoppingEarly(false);
     setProgress(null);
     if (out.status === 'ok') {
       setOutcome(out);
@@ -248,20 +275,59 @@ export const AutoSearchDialog: React.FC<AutoSearchDialogProps> = ({ isOpen, onCl
             )}
           </div>
 
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-bold text-slate-300">{t('gcsim:search.presetTitle')}</p>
+              <span className="text-[11px] text-slate-500 font-mono">{t('gcsim:search.coresInfo', { cores })}</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {(['quick', 'standard', 'thorough'] as const).map(id => {
+                const on = activePreset === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    disabled={running}
+                    onClick={() => applyPreset(id)}
+                    data-testid={`search-preset-${id}`}
+                    className={`text-left rounded-lg border px-2.5 py-1.5 transition-colors disabled:opacity-40 ${on ? 'bg-violet-950/50 border-violet-500/60 text-violet-100' : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'}`}
+                  >
+                    <span className="block text-xs font-bold">{t(`gcsim:search.presets.${id}.name`)}</span>
+                    <span className="block text-[11px] text-slate-400 leading-snug">{t(`gcsim:search.presets.${id}.desc`)}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {activePreset === null && <p className="text-[11px] text-amber-300/90">{t('gcsim:search.presets.custom')}</p>}
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
             {running ? (
-              <button onClick={() => { cancelRef.current = true; }} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-700 hover:bg-slate-600 text-white"><Square className="w-3.5 h-3.5" />{t('gcsim:search.cancel')}</button>
+              <>
+                <button
+                  type="button"
+                  disabled={progress?.bestDps === undefined || stoppingEarly}
+                  onClick={() => { stopEarlyRef.current = true; setStoppingEarly(true); }}
+                  data-testid="search-stop-early"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  {stoppingEarly ? t('gcsim:search.stoppingEarly') : t('gcsim:search.stopEarly')}
+                </button>
+                <button onClick={() => { cancelRef.current = true; }} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-700 hover:bg-slate-600 text-white"><Square className="w-3.5 h-3.5" />{t('gcsim:search.cancel')}</button>
+              </>
             ) : (
               <button
                 type="button"
                 onClick={() => {
                   cancelRef.current = false;
+                  stopEarlyRef.current = false;
+                  setStoppingEarly(false);
                   flushSync(() => {
                     setRunning(true);
                     setMessage(null);
                     setOutcome(null);
                     setApplied(null);
-                    setProgress({ phase: 'generate', done: 0, total: 1 });
+                    setProgress({ phase: 'generate', done: 0, total: 1, elapsedMs: 0 });
                   });
                   setTimeout(() => { void start(); }, 30);
                 }}
@@ -272,18 +338,58 @@ export const AutoSearchDialog: React.FC<AutoSearchDialogProps> = ({ isOpen, onCl
               </button>
             )}
             {running && progress && (
-              <div className="flex-1 min-w-[200px] space-y-1">
-                <span className="text-xs text-slate-300">{progressText(progress)}</span>
+              <div className="flex-1 min-w-[220px] space-y-1">
+                <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
+                  <span className="text-slate-300">{progressText(progress)}</span>
+                  <span className="text-slate-400 font-mono">
+                    {progress.elapsedMs !== undefined && t('gcsim:search.elapsed', { seconds: (progress.elapsedMs / 1000).toFixed(0) })}
+                    {progress.bestDps !== undefined && progress.bestSeconds !== undefined && (
+                      <span className="ml-2 text-emerald-300 font-bold" data-testid="search-best-so-far">
+                        {t('gcsim:search.bestSoFar', { dps: Math.round(progress.bestDps).toLocaleString(), seconds: progress.bestSeconds.toFixed(1) })}
+                      </span>
+                    )}
+                  </span>
+                </div>
                 <div className="h-1.5 rounded bg-slate-800 overflow-hidden"><div className="h-full bg-violet-400 transition-all" style={{ width: `${progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0}%` }} /></div>
               </div>
             )}
           </div>
           {message && <p className="text-xs text-amber-300">{message}</p>}
 
-          {outcome && (
+          {outcome && (() => {
+            const top = outcome.results[0];
+            const loops = top?.loops ?? cond.settingsNow().loops;
+            const hasTruncated = !!top?.truncated;
+            const waitItems = cond.energy && top?.energyWaits && loops >= 2 ? top.energyWaits : [];
+            const totalWaitPerLoop = loops >= 2 ? waitItems.reduce((s, w) => s + w.waits * (w.seconds ?? 0), 0) / (loops - 1) : 0;
+            const heavyWaitChars = waitItems.filter(w => w.waits / (loops - 1) >= 0.5 && (w.seconds ?? 0) >= 1.5).map(w => {
+              const c = members.find(x => x.id === w.characterId);
+              return c ? charName(c) : w.characterId;
+            });
+            const showWaitBanner = !hasTruncated && (heavyWaitChars.length > 0 || totalWaitPerLoop >= 2.0);
+            const waitCharText = (heavyWaitChars.length > 0 ? heavyWaitChars : waitItems.filter(w => w.waits > 0).map(w => {
+              const c = members.find(x => x.id === w.characterId);
+              return c ? charName(c) : w.characterId;
+            })).join(t('gcsim:search.energyWaitSep'));
+            return (
             <div className="space-y-2">
               <h4 className="text-xs font-bold text-slate-200">{t('gcsim:search.resultTitle')}</h4>
+              {outcome.stoppedEarly && (
+                <p className="text-xs text-amber-200 bg-amber-950/40 border border-amber-500/40 rounded-lg px-2.5 py-1.5" data-testid="search-stopped-early-notice">
+                  {t('gcsim:search.stoppedEarlyNotice')}
+                </p>
+              )}
               <p className="text-xs text-slate-400">{t('gcsim:search.summary', { candidates: outcome.counts.candidates, rejected: outcome.counts.rejected, quick: outcome.counts.quick, seconds: (outcome.elapsedMs / 1000).toFixed(1) })}</p>
+              {hasTruncated && top?.truncated && (
+                <p className="text-xs text-rose-200 bg-rose-950/40 border border-rose-500/40 rounded-lg px-2.5 py-1.5" data-testid="search-diag-truncated">
+                  {t('gcsim:search.diagTruncated', { loops, worst: top.truncated.worst })}
+                </p>
+              )}
+              {showWaitBanner && (
+                <p className="text-xs text-amber-200 bg-amber-950/40 border border-amber-500/40 rounded-lg px-2.5 py-1.5" data-testid="search-diag-energy-wait">
+                  {t('gcsim:search.diagEnergyWait', { chars: waitCharText, totalWait: totalWaitPerLoop.toFixed(1) })}
+                </p>
+              )}
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
@@ -320,9 +426,10 @@ export const AutoSearchDialog: React.FC<AutoSearchDialogProps> = ({ isOpen, onCl
               </div>
               {!cond.energy && <p className="text-[11px] text-slate-500">{t('gcsim:search.energyNote')}</p>}
             </div>
-          )}
+            );
+          })()}
 
-          <details className="text-xs" open>
+          <details className="text-xs">
             <summary className="cursor-pointer text-slate-300 font-bold">{t('gcsim:search.settings')}</summary>
             <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
               {([

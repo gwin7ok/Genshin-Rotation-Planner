@@ -69,10 +69,21 @@ const TOLERATED_CT_ISSUES = 4;
 /** 山登りの先行 1 回の足切り（いまの最良に対する割合） */
 const REFINE_PREFILTER = 0.85;
 
-export const DEFAULT_SEARCH_SETTINGS: SearchSettings = {
-  battleSeconds: 60, keep1: 600, runs1: 2, keep2: 20, runs2: 10, maxCandidates: 20000,
-  refineBudget: DEFAULT_REFINE_BUDGET, refineBatch: REFINE_BATCH, beamWidth: BEAM,
+export type SearchPresetId = 'quick' | 'standard' | 'thorough';
+
+export const SEARCH_PRESETS: Record<SearchPresetId, SearchSettings> = {
+  quick: {
+    battleSeconds: 60, keep1: 120, runs1: 1, refineBatch: 100, refineBudget: 280, beamWidth: 6, keep2: 6, runs2: 4, maxCandidates: 20000,
+  },
+  standard: {
+    battleSeconds: 60, keep1: 300, runs1: 1, refineBatch: 200, refineBudget: 1600, beamWidth: 8, keep2: 12, runs2: 10, maxCandidates: 20000,
+  },
+  thorough: {
+    battleSeconds: 60, keep1: 600, runs1: 2, refineBatch: 200, refineBudget: 2000, beamWidth: 8, keep2: 20, runs2: 10, maxCandidates: 20000,
+  },
 };
+
+export const DEFAULT_SEARCH_SETTINGS: SearchSettings = SEARCH_PRESETS.standard;
 
 export type SearchPhase = 'generate' | 'quick' | 'refine' | 'verify';
 
@@ -83,6 +94,12 @@ export interface SearchProgress {
   /** 1.5 段目の測り直し（精査）中の進捗 */
   subDone?: number;
   subTotal?: number;
+  /** 現時点の最良候補の実測 DPS */
+  bestDps?: number;
+  /** 現時点の最良候補の 1 周秒 */
+  bestSeconds?: number;
+  /** 探索開始からの経過時間（ms） */
+  elapsedMs?: number;
 }
 
 /** 発生した粒子（1 回の実行の平均。元素チャージ効率を調整して、他のステータスに回せる余地の目安） */
@@ -137,7 +154,7 @@ export interface SearchCounts {
 }
 
 export type SearchOutcome =
-  | { status: 'ok'; results: SearchResultItem[]; counts: SearchCounts; elapsedMs: number; spearman?: number; bestQuickScoreRank?: number; groupBest?: Array<{ key: string; dps: number; label: string }> }
+  | { status: 'ok'; results: SearchResultItem[]; counts: SearchCounts; elapsedMs: number; spearman?: number; bestQuickScoreRank?: number; groupBest?: Array<{ key: string; dps: number; label: string }>; stoppedEarly?: boolean }
   | { status: 'cancelled' }
   | { status: 'error'; message: string };
 
@@ -168,6 +185,8 @@ export interface SearchArgs {
   cores: number;
   onProgress?: (p: SearchProgress) => void;
   shouldCancel?: () => boolean;
+  /** true を返すと新規探索を打ち切り、ここまでの最良結果を即座に返す */
+  shouldStopEarly?: () => boolean;
 }
 
 interface QuickRun { sc: ScoredCandidate; dps?: number; sd?: number; loopsUsed?: number; particles?: ParticleInfo; energyWaits?: EnergyWaitInfo[]; truncated?: { count: number; worst: number }; /** キャラ ID → ダメージの割合（全体に対して） */ share?: Record<string, number>; error?: string }
@@ -188,27 +207,38 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
   const { characters, settings } = args;
   const t0 = Date.now();
   const cancelled = () => !!args.shouldCancel?.();
+  const stopEarly = () => !!args.shouldStopEarly?.();
+  const halt = () => cancelled() || stopEarly();
+  let currentBest: QuickRun | undefined;
+  let currentBestRank = -Infinity;
+  const emitProgress = (p: Omit<SearchProgress, 'elapsedMs' | 'bestDps' | 'bestSeconds'>) => {
+    args.onProgress?.({
+      ...p,
+      elapsedMs: Date.now() - t0,
+      ...(currentBest?.dps !== undefined ? { bestDps: currentBest.dps, bestSeconds: currentBest.sc.totalSeconds } : {}),
+    });
+  };
   try {
-    args.onProgress?.({ phase: 'generate', done: 0, total: 1 });
+    emitProgress({ phase: 'generate', done: 0, total: 1 });
     // 「候補を作っています…」と「□ 中止」ボタンを先に画面へ描画させる
     await yieldToPaint();
-    if (cancelled()) return { status: 'cancelled' };
+    if (halt()) return { status: 'cancelled' };
     const seedCands: Candidate[] = [...(args.extraSeeds ?? []), ...(args.knowledge ? knowledgeSeeds(characters, args.knowledge, Math.max(1, settings.keep1)) : [])].map((x, i) => {
       const atk = x.stints[x.stints.length - 1]?.characterId;
       const assignment = x.assignment ?? Object.fromEntries(characters.map(c => [c.id, (c.id === atk ? 'attacker' : (args.roles[c.id] ?? []).find(r => r !== 'attacker') ?? 'supporter') as SearchRole]));
       return { id: `seed${i}`, label: describe(characters, x.stints, x.loopStartIndex), assignment, targetSeconds: 0, stints: x.stints, loopStartIndex: x.loopStartIndex, op: 'seed' };
     });
     await yieldToPaint();
-    if (cancelled()) return { status: 'cancelled' };
+    if (halt()) return { status: 'cancelled' };
     const generated = args.seedsOnly ? [] : await generateCandidatesAsync(characters, args.roles, { maxCandidates: settings.maxCandidates, switchDelay: args.switchDelay });
     await yieldToPaint();
-    if (cancelled()) return { status: 'cancelled' };
+    if (halt()) return { status: 'cancelled' };
     const candidates = [...seedCands, ...generated];
     if (candidates.length === 0) return { status: 'error', message: 'NO_CANDIDATES' };
-    const ev = await evaluateCandidatesAsync(characters, candidates, { switchDelay: args.switchDelay, defHalt: args.defHalt, maxCtIssues: TOLERATED_CT_ISSUES, shouldCancel: cancelled });
+    const ev = await evaluateCandidatesAsync(characters, candidates, { switchDelay: args.switchDelay, defHalt: args.defHalt, maxCtIssues: TOLERATED_CT_ISSUES, shouldCancel: halt });
     await yieldToPaint();
     if (ev.scored.length === 0) return { status: 'error', message: 'NO_VALID_CANDIDATES' };
-    if (cancelled()) return { status: 'cancelled' };
+    if (halt()) return { status: 'cancelled' };
 
     // 1 候補ぶんの gcsim 実行。同時に動かす候補の数 = コア数 ÷ 1 候補の並列数
     // 候補から gcsim の設定を作る（実行用と、重複判定用で共通）
@@ -331,6 +361,11 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
       },
       energyWaits: characters.map((c, i) => ({ characterId: c.id, waits: res.byChar[i]?.energyWaits ?? 0, seconds: res.byChar[i]?.energyWaitSeconds ?? null })),
     });
+    const trackBest = (r: QuickRun) => {
+      if (r.dps === undefined) return;
+      const sc = rankScoreOf(r, false);
+      if (sc > currentBestRank) { currentBestRank = sc; currentBest = r; }
+    };
     // wanted: 成功がこの数に届くまで、後ろの候補で補う（gcsim が実行できない候補が混じるので、その分を減らさない）。items の最後まで試したら終わる
     // サンプル単位キュー + 正規化スクリプトキャッシュにより、コア遊休と再実行を防ぐ
     const mapLimit = async (items: ScoredCandidate[], runs: number, phase: SearchPhase, wanted = items.length, seconds = settings.battleSeconds, prog?: { base: number; total: number; fixed?: number; sub?: boolean }, loopsOverride?: number): Promise<QuickRun[]> => {
@@ -341,7 +376,7 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
       const out: QuickRun[] = [];
       let nextCand = 0;
       let okCount = 0;
-      const report = (d: number) => args.onProgress?.(prog ? { phase, done: Math.min(prog.total, prog.base + (prog.fixed ?? d)), total: prog.total, ...(prog.sub ? { subDone: d, subTotal: wanted } : {}) } : { phase, done: d, total: wanted });
+      const report = (d: number) => emitProgress(prog ? { phase, done: Math.min(prog.total, prog.base + (prog.fixed ?? d)), total: prog.total, ...(prog.sub ? { subDone: d, subTotal: wanted } : {}) } : { phase, done: d, total: wanted });
       report(0);
 
       interface Job {
@@ -366,14 +401,16 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
           out.push({ sc: j.sc, error: j.failed });
         } else {
           const res = aggregateDps(j.entry.runs.slice(0, targetRuns), j.entry.membersCount, loopsUsed);
-          out.push(toQuickRun(j.sc, res, loopsUsed));
+          const qr = toQuickRun(j.sc, res, loopsUsed);
+          out.push(qr);
+          if (loopsOverride === undefined) trackBest(qr);
           okCount++;
           report(okCount);
         }
       };
 
       const openNextJob = (): Job | undefined => {
-        while (nextCand < items.length && okCount < wanted && !cancelled()) {
+        while (nextCand < items.length && okCount < wanted && !halt()) {
           const sc = items[nextCand++];
           const cfg = buildCfgFor(sc, seconds, phase === 'verify', loopsOverride);
           if (!cfg.runnable) {
@@ -394,7 +431,9 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
           }
           if (entry.runs.length >= targetRuns) {
             const res = aggregateDps(entry.runs.slice(0, targetRuns), entry.membersCount, loopsUsed);
-            out.push(toQuickRun(sc, res, loopsUsed));
+            const qr = toQuickRun(sc, res, loopsUsed);
+            out.push(qr);
+            if (loopsOverride === undefined) trackBest(qr);
             okCount++;
             report(okCount);
             continue;
@@ -420,7 +459,7 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
 
       const workerCount = Math.max(1, args.cores);
       await Promise.all(Array.from({ length: workerCount }, async () => {
-        while (!cancelled()) {
+        while (!halt()) {
           const task = nextTask();
           if (!task) break;
           const { job, seed } = task;
@@ -522,7 +561,7 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
     // runs1 >= 2 のときは 1 回先行実行し、各グループ暫定最良の 75% 以上のみ残り runs1 - 1 回を追加実行する（sampleCache で 1 回目を流用）
     const r1First = await mapLimit(poolDedup.slice(0, quickWanted * 3), settings.runs1 >= 2 ? 1 : settings.runs1, 'quick', quickWanted, exploreSeconds);
     let r1 = r1First;
-    if (settings.runs1 >= 2 && !cancelled()) {
+    if (settings.runs1 >= 2 && !halt()) {
       const groupMax = new Map<string, number>();
       for (const r of r1First) {
         if (r.dps === undefined) continue;
@@ -540,7 +579,41 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
     const ok1 = r1.filter(r => r.dps !== undefined);
     const quickFailed: Record<string, number> = {};
     for (const r of r1) if (r.dps === undefined) quickFailed[r.error ?? '?'] = (quickFailed[r.error ?? '?'] ?? 0) + 1;
-    if (ok1.length === 0) return { status: 'error', message: Object.keys(quickFailed)[0] ?? 'ALL_FAILED' };
+    if (cancelled()) return { status: 'cancelled' };
+    if (ok1.length === 0) return stopEarly() ? { status: 'cancelled' } : { status: 'error', message: Object.keys(quickFailed)[0] ?? 'ALL_FAILED' };
+
+    const buildOutcome = (items: QuickRun[], isStoppedEarly: boolean, quickCount: number, quickOkCount: number, sp?: number, bestQ?: number, gBest?: Array<{ key: string; dps: number; label: string }>): SearchOutcome => {
+      const ownRun0 = args.keepFirstSeed ? r1.find(r => r.sc.candidate.id === 'seed0' && r.dps !== undefined) : undefined;
+      const ownKey0 = ownRun0 ? getMergedKey(ownRun0.sc) : undefined;
+      const results: SearchResultItem[] = items
+        .filter(r => r.dps !== undefined)
+        .sort((x, y) => rankScoreOf(y, true) - rankScoreOf(x, true))
+        .map(r => ({ candidate: r.sc.candidate, dps: r.dps!, sd: r.sd!, totalSeconds: r.sc.totalSeconds, score: r.sc.score, ...(r.particles ? { particles: r.particles } : {}), ...(r.energyWaits && args.dps?.energy ? { energyWaits: r.energyWaits, loops: args.dps.loops } : {}), ...(r.truncated ? { truncated: r.truncated } : {}), ...(r.sc.ctIssues > 0 ? { ctIssues: r.sc.ctIssues } : {}), ...(ownKey0 !== undefined && getMergedKey(r.sc) === ownKey0 ? { isCurrent: true } : {}) }));
+      return {
+        status: 'ok', results, elapsedMs: Date.now() - t0, ...(sp !== undefined ? { spearman: sp } : {}), ...(bestQ !== undefined ? { bestQuickScoreRank: bestQ } : {}), ...(gBest ? { groupBest: gBest } : {}), ...(isStoppedEarly ? { stoppedEarly: true } : {}),
+        counts: { candidates: candidates.length, rejected: ev.rejected, rejectedBy: ev.rejectedBy, scored: ev.scored.length, quick: quickCount, quickOk: quickOkCount, quickFailed },
+      };
+    };
+    const buildEarlyFromPool = (pool: QuickRun[]): SearchOutcome => {
+      const seenK = new Set<string>();
+      const seenS = new Set<string>();
+      const top = [...pool].filter(r => r.dps !== undefined).sort((x, y) => rankScoreOf(y, false) - rankScoreOf(x, false)).filter(r => {
+        const k = getMergedKey(r.sc);
+        if (seenK.has(k)) return false;
+        seenK.add(k);
+        const sk = scriptKey(r.sc);
+        if (sk !== undefined) { if (seenS.has(sk)) return false; seenS.add(sk); }
+        return true;
+      }).slice(0, 10).map(r => ({ ...r, sc: { ...r.sc, candidate: mergeAdjacentStints(characters, r.sc.candidate) } }));
+      if (args.keepFirstSeed) {
+        const own = pool.find(r => r.sc.candidate.id === 'seed0' && r.dps !== undefined);
+        if (own && !top.some(x => getMergedKey(x.sc) === getMergedKey(own.sc))) {
+          top.push({ ...own, sc: { ...own.sc, candidate: mergeAdjacentStints(characters, own.sc.candidate) } });
+        }
+      }
+      return buildOutcome(top, true, r1.length, pool.filter(r => r.dps !== undefined).length);
+    };
+    if (stopEarly()) return buildEarlyFromPool(r1);
 
     // ④a 組み合わせ: 組ごとに、キャラごとの使い方の平均 DPS が一番高いものを選び、それを全部そろえた候補（まだ試していないもの）を、追加の出発点として測る。
     //   全部そろって初めて効く形（ニィロウの E×4 + ラウマの長押し + コロンビーナの最初の通常攻撃…）を、1 手ずつの山登りに頼らず拾う
@@ -560,11 +633,13 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
         const found = list.filter(sc => !triedX.has(sc.candidate.label) && want(sc) < 100).sort((x, y) => want(x) - want(y) || y.score - x.score).slice(0, CROSS_PER_GROUP);
         extra.push(...found);
       }
-      if (extra.length > 0 && !cancelled()) {
+      if (extra.length > 0 && !halt()) {
         const rx = await mapLimit(extra, settings.runs1, 'quick', extra.length, exploreSeconds);
         r1.push(...rx);
       }
     }
+    if (cancelled()) return { status: 'cancelled' };
+    if (stopEarly()) return buildEarlyFromPool(r1);
 
     // ④b 山登り: アタッカーの割り当てごとに別々に、その中で gcsim の結果が一番良い候補から、1 か所だけ変えた候補（出場の入れ替え・分割・結合・移動、動作の消去・移動・差し込み）を
     //   全部試し、良くなったらそこへ移る。割り当て同士を比べて早く切ることはしない（出発点が低くても、登った先が一番高いことがある。例: 手で組んだ形は、出発点では 6 割だった）。
@@ -575,10 +650,10 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
     const bestAll = Math.max(0, ...[...byGroup.keys()].map(bestOfGroup));
     const climbGroups = [...byGroup.keys()].filter(g => dictSeeds === 0 || args.seedsOnly || bestOfGroup(g) >= bestAll * DICT_GROUP_RATIO);
     const budget = Math.round((settings.refineBudget ?? DEFAULT_REFINE_BUDGET) * Math.min(1.5, Math.max(1, climbGroups.length / 3)));
-    if (budget > 0 && !cancelled()) {
+    if (budget > 0 && !halt()) {
       const tried = new Set<string>(r1.map(r => r.sc.candidate.label));
       let used = 0;
-      args.onProgress?.({ phase: 'refine', done: 0, total: budget });
+      emitProgress({ phase: 'refine', done: 0, total: budget });
       const stale = new Map<string, number>();
       const bestIn = (g: string): QuickRun | undefined => r1.filter(r => r.dps !== undefined && groupOf(r.sc) === g).sort((x, y) => rankScoreOf(y, false) - rankScoreOf(x, false))[0];
       const groups = climbGroups.filter(g => bestIn(g));
@@ -592,13 +667,13 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
         const topScore = rankScoreOf(all[0], false);
         return all.slice(0, beamWidth).find(r => rankScoreOf(r, false) >= topScore * BEAM_RATIO && !expanded.has(r.sc.candidate.label));
       };
-      for (let round = 0; round < 24 && used < budget && !cancelled(); round++) {
+      for (let round = 0; round < 24 && used < budget && !halt(); round++) {
         let progressed = false;
         const curGlobalBest = Math.max(0, ...groups.map(gg => { const b = bestIn(gg); return b ? rankScoreOf(b, false) : 0; }));
         for (const g of groups) {
           const gBest0 = bestIn(g);
           const gStaleLimit = gBest0 && rankScoreOf(gBest0, false) < curGlobalBest * 0.92 ? 1 : STALE_LIMIT;
-          if ((stale.get(g) ?? 0) >= gStaleLimit || used >= budget || cancelled()) continue;
+          if ((stale.get(g) ?? 0) >= gStaleLimit || used >= budget || halt()) continue;
           const start = nextStart(g);
           if (!start) { stale.set(g, 99); continue; }
           expanded.add(start.sc.candidate.label);
@@ -629,14 +704,18 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
           const useShortPre = !!args.dps && args.dps.loops >= 4;
           const preLoops = useShortPre ? 2 : undefined;
           const first = await mapLimit(batch, 1, 'refine', batch.length, exploreSeconds, { base: used, total: budget }, preLoops);
+          if (cancelled()) return { status: 'cancelled' };
+          if (stopEarly()) { r1.push(...first.filter(r => r.dps !== undefined && !useShortPre)); return buildEarlyFromPool(r1); }
           const preThreshold = useShortPre ? 0.80 : REFINE_PREFILTER;
           const keepSc = first.filter(r => r.dps !== undefined && rankScoreOf(r, false) >= startRank * preThreshold).map(r => r.sc);
           const rr = (settings.runs1 <= 1 && !useShortPre)
             ? first
             : (keepSc.length > 0 ? await mapLimit(keepSc, settings.runs1, 'refine', keepSc.length, exploreSeconds, { base: used, total: budget, fixed: batch.length, sub: true }) : []);
           used += batch.length;
-          args.onProgress?.({ phase: 'refine', done: Math.min(used, budget), total: budget });
+          emitProgress({ phase: 'refine', done: Math.min(used, budget), total: budget });
           r1.push(...rr);
+          if (cancelled()) return { status: 'cancelled' };
+          if (stopEarly()) return buildEarlyFromPool(r1);
           const afterBest = bestIn(g);
           stale.set(g, (afterBest ? rankScoreOf(afterBest, false) : 0) > before * 1.003 ? 0 : (stale.get(g) ?? 0) + 1);
         }
@@ -760,6 +839,7 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
       // verify 2段階化: まず 2 回で全候補を評価し、上位 12 件または暫定 1 位の 90% 以上のみ runs2 まで追加実行する（sampleCache で 1〜2 回目は再利用）
       const vPre = (await mapLimit(stage2, 2, 'verify')).filter(r => r.dps !== undefined);
       if (cancelled()) return { status: 'cancelled' };
+      if (stopEarly()) return buildEarlyFromPool(vPre.length > 0 ? vPre : okAll);
       vPre.sort((x, y) => rankScoreOf(y, false) - rankScoreOf(x, false));
       const vTop = vPre[0] ? rankScoreOf(vPre[0], false) : 0;
       const vKeep = vPre.filter((r, i) => i < 12 || rankScoreOf(r, false) >= vTop * 0.90 || (ownKey !== undefined && getMergedKey(r.sc) === ownKey)).map(r => r.sc);
@@ -768,14 +848,9 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
       r2 = (await mapLimit(stage2, settings.runs2, 'verify')).filter(r => r.dps !== undefined);
     }
     if (cancelled()) return { status: 'cancelled' };
+    if (stopEarly()) return buildEarlyFromPool(r2.length > 0 ? r2 : okAll);
     if (r2.length === 0) return { status: 'error', message: 'ALL_FAILED' };
-    const results: SearchResultItem[] = r2
-      .sort((x, y) => rankScoreOf(y, true) - rankScoreOf(x, true))
-      .map(r => ({ candidate: r.sc.candidate, dps: r.dps!, sd: r.sd!, totalSeconds: r.sc.totalSeconds, score: r.sc.score, ...(r.particles ? { particles: r.particles } : {}), ...(r.energyWaits && args.dps?.energy ? { energyWaits: r.energyWaits, loops: args.dps.loops } : {}), ...(r.truncated ? { truncated: r.truncated } : {}), ...(r.sc.ctIssues > 0 ? { ctIssues: r.sc.ctIssues } : {}), ...(ownKey !== undefined && getMergedKey(r.sc) === ownKey ? { isCurrent: true } : {}) }));
-    return {
-      status: 'ok', results, elapsedMs: Date.now() - t0, spearman, bestQuickScoreRank, groupBest: [...groupBestMap.values()],
-      counts: { candidates: candidates.length, rejected: ev.rejected, rejectedBy: ev.rejectedBy, scored: ev.scored.length, quick: r1.length, quickOk: okAll.length, quickFailed },
-    };
+    return buildOutcome(r2, false, r1.length, okAll.length, spearman, bestQuickScoreRank, [...groupBestMap.values()]);
   } catch (e) {
     return { status: 'error', message: e instanceof Error ? e.message : String(e) };
   }

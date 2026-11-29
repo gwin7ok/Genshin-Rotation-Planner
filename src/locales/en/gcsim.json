@@ -328,6 +328,30 @@
     "currentBadge": "Current",
     "start": "Start search",
     "cancel": "Cancel",
+    "stopEarly": "Finish with results so far",
+    "stoppingEarly": "Finalizing…",
+    "stoppedEarlyNotice": "Provisional results from an early stop (fewer verification runs were executed; use \"DPS Calculation\" for full verification if needed).",
+    "elapsed": "Elapsed {{seconds}} s",
+    "bestSoFar": "Current #1: {{dps}} DPS ({{seconds}} s)",
+    "coresInfo": "Workers: {{cores}} cores",
+    "presetTitle": "Search speed & accuracy",
+    "presets": {
+      "quick": {
+        "name": "Quick",
+        "desc": "~30–90 s · ~96–99%+ of Standard DPS"
+      },
+      "standard": {
+        "name": "Standard (Default)",
+        "desc": "~2–5 min · high-accuracy balance"
+      },
+      "thorough": {
+        "name": "Thorough",
+        "desc": "Longer · wider search & multi-run verification"
+      },
+      "custom": "Custom (advanced settings modified)"
+    },
+    "diagTruncated": "Even the #1 candidate was truncated at loop {{worst}} of {{loops}}. The rotation may be failing to sustain due to energy shortage. Raise Energy Recharge (ER) or check \"Energy Recharge Calc\".",
+    "diagEnergyWait": "Burst energy waits detected ({{chars}} · total {{totalWait}} s/loop). Energy shortage may be lengthening the rotation or forcing a compromise. Raise ER, equip Favonius weapons, or check \"Energy Recharge Calc\".",
     "phase": {
       "generate": "Building candidates…",
       "quick": "Stage 1: narrowing candidates ({{done}} / {{total}})",

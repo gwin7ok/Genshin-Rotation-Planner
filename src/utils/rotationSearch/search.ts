@@ -198,6 +198,8 @@ export interface SearchProgress {
   bestSeconds?: number;
   /** 探索開始からの経過時間（ms） */
   elapsedMs?: number;
+  /** 現時点の最良候補の計測回数（1=参考値、10=精密平均など） */
+  bestRuns?: number;
 }
 
 /** 発生した粒子（1 回の実行の平均。元素チャージ効率を調整して、他のステータスに回せる余地の目安） */
@@ -311,11 +313,13 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
   const halt = () => cancelled() || stopEarly();
   let currentBest: QuickRun | undefined;
   let currentBestRank = -Infinity;
-  const emitProgress = (p: Omit<SearchProgress, 'elapsedMs' | 'bestDps' | 'bestSeconds'>) => {
+  let currentBestKey: string | undefined;
+  let currentBestRuns: number | undefined;
+  const emitProgress = (p: Omit<SearchProgress, 'elapsedMs' | 'bestDps' | 'bestSeconds' | 'bestRuns'>) => {
     args.onProgress?.({
       ...p,
       elapsedMs: Date.now() - t0,
-      ...(currentBest?.dps !== undefined ? { bestDps: currentBest.dps, bestSeconds: currentBest.sc.totalSeconds } : {}),
+      ...(currentBest?.dps !== undefined ? { bestDps: currentBest.dps, bestSeconds: currentBest.sc.totalSeconds, ...(currentBestRuns !== undefined ? { bestRuns: currentBestRuns } : {}) } : {}),
     });
   };
   try {
@@ -461,10 +465,48 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
       },
       energyWaits: characters.map((c, i) => ({ characterId: c.id, waits: res.byChar[i]?.energyWaits ?? 0, seconds: res.byChar[i]?.energyWaitSeconds ?? null })),
     });
-    const trackBest = (r: QuickRun) => {
+    const bestPool = new Map<string, { run: QuickRun; runs: number }>();
+    const verifyPool = new Map<string, { run: QuickRun; runs: number }>();
+    const trackBest = (r: QuickRun, actualRuns: number, phase: SearchPhase) => {
       if (r.dps === undefined) return;
+      const key = getMergedKey(r.sc);
+      bestPool.set(key, { run: r, runs: actualRuns });
+      if (phase === 'verify' && actualRuns >= settings.runs2) {
+        verifyPool.set(key, { run: r, runs: actualRuns });
+        let bestV: { run: QuickRun; runs: number } | undefined;
+        let bestVRank = -Infinity;
+        for (const entry of verifyPool.values()) {
+          const sc = rankScoreOf(entry.run, true);
+          if (sc > bestVRank) { bestVRank = sc; bestV = entry; }
+        }
+        if (bestV) {
+          currentBest = bestV.run;
+          currentBestRank = bestVRank;
+          currentBestKey = getMergedKey(bestV.run.sc);
+          currentBestRuns = bestV.runs;
+        }
+        return;
+      }
+      if (verifyPool.size > 0) return;
       const sc = rankScoreOf(r, false);
-      if (sc > currentBestRank) { currentBestRank = sc; currentBest = r; }
+      if (sc > currentBestRank) {
+        currentBestRank = sc;
+        currentBest = r;
+        currentBestKey = key;
+        currentBestRuns = actualRuns;
+      } else if (key === currentBestKey && sc < currentBestRank) {
+        let bestEntry: { key: string; run: QuickRun; runs: number; rank: number } | undefined;
+        for (const [k, entry] of bestPool.entries()) {
+          const rScore = rankScoreOf(entry.run, false);
+          if (!bestEntry || rScore > bestEntry.rank) bestEntry = { key: k, run: entry.run, runs: entry.runs, rank: rScore };
+        }
+        if (bestEntry) {
+          currentBest = bestEntry.run;
+          currentBestRank = bestEntry.rank;
+          currentBestKey = bestEntry.key;
+          currentBestRuns = bestEntry.runs;
+        }
+      }
     };
     // wanted: 成功がこの数に届くまで、後ろの候補で補う（gcsim が実行できない候補が混じるので、その分を減らさない）。items の最後まで試したら終わる
     // サンプル単位キュー + 正規化スクリプトキャッシュにより、コア遊休と再実行を防ぐ
@@ -503,7 +545,7 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
           const res = aggregateDps(j.entry.runs.slice(0, targetRuns), j.entry.membersCount, loopsUsed);
           const qr = toQuickRun(j.sc, res, loopsUsed);
           out.push(qr);
-          if (loopsOverride === undefined) trackBest(qr);
+          if (loopsOverride === undefined) trackBest(qr, targetRuns, phase);
           okCount++;
           report(okCount);
         }
@@ -533,7 +575,7 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
             const res = aggregateDps(entry.runs.slice(0, targetRuns), entry.membersCount, loopsUsed);
             const qr = toQuickRun(sc, res, loopsUsed);
             out.push(qr);
-            if (loopsOverride === undefined) trackBest(qr);
+            if (loopsOverride === undefined) trackBest(qr, targetRuns, phase);
             okCount++;
             report(okCount);
             continue;

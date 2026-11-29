@@ -333,6 +333,8 @@
     "stoppedEarlyNotice": "Provisional results from an early stop (fewer verification runs were executed; use \"DPS Calculation\" for full verification if needed).",
     "elapsed": "Elapsed {{seconds}} s",
     "bestSoFar": "Current #1: {{dps}} DPS ({{seconds}} s)",
+    "bestSoFarEstimate": "Best so far ({{runs}}-run est.): {{dps}} DPS ({{seconds}}s)",
+    "bestSoFarVerified": "Verified #1 ({{runs}}-run avg): {{dps}} DPS ({{seconds}}s)",
     "coresInfo": "Workers: {{cores}} cores",
     "presetTitle": "Search speed & accuracy",
     "presets": {

@@ -255,6 +255,29 @@ assert.equal(twoC[0].op, 'twoCycle');
 assert.equal(twoC[0].stints.filter((s: any) => s.characterId === fischlU.id).length, 2, '2サイクルでフィッシュルが 2 回出る');
 assert.equal(cand.twoCycleCandidates(party, r.scored[0].candidate).length, 0, '非対象編成では 2サイクル候補が 0 件');
 
+// 暫定1位の計測回数(bestRuns)と verifyPool による多数回平均の反映
+const progressLog: Array<{ phase: string; bestDps?: number; bestRuns?: number }> = [];
+const verifyOutcome = await search.searchRotation({
+  characters: party,
+  roles,
+  weapons,
+  artifacts,
+  settings: { ...quick, keep1: 2, runs1: 1, refineBudget: 0, keep2: 2, runs2: 4 },
+  switchDelay: 0.5,
+  defHalt: true,
+  cores: 2,
+  knowledge,
+  seedsOnly: true,
+  onProgress: (p: any) => {
+    if (p.bestDps !== undefined) progressLog.push({ phase: p.phase, bestDps: p.bestDps, bestRuns: p.bestRuns });
+  },
+});
+assert.equal(verifyOutcome.status, 'ok', 'verifyPool テストの探索が成功する');
+assert.ok(progressLog.some(p => p.phase === 'quick' && p.bestRuns === 1), 'quick 中は bestRuns === 1 が通知される');
+const lastVerifyP = [...progressLog].reverse().find(p => p.phase === 'verify' && p.bestRuns === 4);
+assert.ok(lastVerifyP, 'verify 中は bestRuns === runs2(4) が通知される');
+assert.ok(Math.abs((lastVerifyP!.bestDps ?? 0) - verifyOutcome.results[0].dps) < 1, 'verify 通知の bestDps が最終 1 位の多数回平均 DPS と一致する');
+
 console.log(`OK: 割り当て ${assignments.length} 通り・候補 ${a.length} 個・評価を通った ${r.scored.length}/${a.length} 個・プリセット/途中採用/多様性枠OK`);
 await server.close();
 process.exit(0);

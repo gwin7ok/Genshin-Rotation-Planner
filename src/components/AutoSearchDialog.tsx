@@ -347,7 +347,13 @@ export const AutoSearchDialog: React.FC<AutoSearchDialogProps> = ({ isOpen, onCl
                     {progress.elapsedMs !== undefined && t('gcsim:search.elapsed', { seconds: (progress.elapsedMs / 1000).toFixed(0) })}
                     {progress.bestDps !== undefined && progress.bestSeconds !== undefined && (
                       <span className="ml-2 text-emerald-300 font-bold" data-testid="search-best-so-far">
-                        {t('gcsim:search.bestSoFar', { dps: Math.round(progress.bestDps).toLocaleString(), seconds: progress.bestSeconds.toFixed(1) })}
+                        {progress.bestRuns !== undefined
+                          ? t(progress.bestRuns >= 4 ? 'gcsim:search.bestSoFarVerified' : 'gcsim:search.bestSoFarEstimate', {
+                              runs: progress.bestRuns,
+                              dps: Math.round(progress.bestDps).toLocaleString(),
+                              seconds: progress.bestSeconds.toFixed(1),
+                            })
+                          : t('gcsim:search.bestSoFar', { dps: Math.round(progress.bestDps).toLocaleString(), seconds: progress.bestSeconds.toFixed(1) })}
                       </span>
                     )}
                   </span>

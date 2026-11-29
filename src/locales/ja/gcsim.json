@@ -332,6 +332,8 @@
     "stoppedEarlyNotice": "途中で終了した暫定結果です（検証回数が少ないため、必要に応じて「DPS 計算」で詳細確認してください）。",
     "elapsed": "経過 {{seconds}} 秒",
     "bestSoFar": "暫定 1 位: {{dps}} DPS（{{seconds}}s）",
+    "bestSoFarEstimate": "暫定 1 位（{{runs}}回計測の参考値）: {{dps}} DPS（{{seconds}}s）",
+    "bestSoFarVerified": "検証中の 1 位（{{runs}}回平均）: {{dps}} DPS（{{seconds}}s）",
     "coresInfo": "並列数: {{cores}} コア",
     "presetTitle": "探索の速さ・精度",
     "presets": {

@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-11-29
+
 ### 追加
 - ローテーション自動探索に「速さ・精度」の 3 段階プリセット（クイック／標準／精密）を追加（クイックは標準比 約 3.5 倍高速）
 - 自動探索の実行中に、経過時間と暫定 1 位（DPS・ローテーション長）をリアルタイム表示し、「ここまでの結果で終了」ボタンから途中結果を即座に採用できる機能を追加
@@ -447,7 +449,8 @@
 ### 変更
 - 保存・設定の読み書きを 1 か所（`persistence.ts`）に集約（保存データの形式は変更なし）。
 
-[Unreleased]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.16.2...HEAD
+[Unreleased]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.17.0...HEAD
+[1.17.0]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.16.2...v1.17.0
 [1.16.2]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.16.1...v1.16.2
 [1.16.1]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.16.0...v1.16.1
 [1.16.0]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.15.1...v1.16.0

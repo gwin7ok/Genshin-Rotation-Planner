@@ -19,7 +19,7 @@ export const DPS_MAX_LOOPS = 20;
 export const DPS_DEFAULT_RUNS = 100;
 export const DPS_MAX_RUNS = 1000;
 /** 敵の数の上限 */
-export const DPS_MAX_ENEMIES = 4;
+export const DPS_MAX_ENEMIES = 5;
 
 /** 幽境モードの DPS 計算で、設定文に足す条件（画面からは外した。エネルギーを考慮するときは、開始エネルギー 0 と時刻指定の粒子） */
 export interface DpsAbyssRun {

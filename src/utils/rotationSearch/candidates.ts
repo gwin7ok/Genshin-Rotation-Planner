@@ -714,3 +714,72 @@ export function neighborsOf(characters: CharacterConfig[], base: Candidate, hint
   });
   return [...out.values()];
 }
+
+/** 2 サイクル（隔周 E/Q・隔周 Q）の軽量候補生成: 非対象編成では空配列を返す */
+export function twoCycleCandidates(characters: CharacterConfig[], base: Candidate, opts?: { energyWaitChars?: Set<string> }): Candidate[] {
+  const loopIdx = base.loopStartIndex ?? 0;
+  const lead = base.stints.slice(0, loopIdx);
+  const loop = base.stints.slice(loopIdx);
+  if (loop.length === 0 || loop.length * 2 > 14) return [];
+
+  const charById = new Map(characters.map(c => [c.id, c]));
+  const stepsOf = (s: Stint) => s.actions.map(a => a.actionTypeId.replace(`${s.characterId}_`, '') + (a.durationManual ? `@${a.duration}` : ''));
+  const altEqCids: string[] = [];
+  const altQCids: string[] = [];
+
+  for (const s of loop) {
+    const cid = s.characterId;
+    if (base.assignment[cid] === 'attacker') continue;
+    const c = charById.get(cid);
+    if (!c) continue;
+    const steps = stepsOf(s).map(x => x.split('@')[0]);
+    const hasE = steps.includes('e') || steps.includes('e_hold');
+    const hasQ = steps.includes('q');
+    const eDef = defOf(c, 'e');
+    const qDef = defOf(c, 'q');
+    if (eDef && qDef && (eDef.cooldown ?? 0) >= 22 && (qDef.cooldown ?? 0) < (eDef.cooldown ?? 0) && hasE !== hasQ && !altEqCids.includes(cid)) {
+      altEqCids.push(cid);
+    }
+    if (opts?.energyWaitChars?.has(cid) && hasE && hasQ && !altQCids.includes(cid)) {
+      altQCids.push(cid);
+    }
+  }
+  if (altEqCids.length === 0 && altQCids.length === 0) return [];
+
+  const out = new Map<string, Candidate>();
+  const push2Cycle = (loop2: Stint[]) => {
+    if (out.size >= 4) return;
+    const stints = [...lead, ...loop, ...loop2];
+    const label = describe(characters, stints, loopIdx);
+    if (!out.has(label)) out.set(label, { ...base, id: 'n', label, stints, loopStartIndex: loopIdx, op: 'twoCycle' });
+  };
+
+  for (const cid of altEqCids.slice(0, 2)) {
+    const loop2 = loop.map((s, idx) => {
+      if (s.characterId !== cid) return s;
+      const c = charById.get(cid)!;
+      const curSteps = stepsOf(s);
+      const nextSteps = curSteps.map(st => {
+        const b = st.split('@')[0];
+        if (b === 'e' || b === 'e_hold') return 'q';
+        if (b === 'q') return 'e';
+        return st;
+      });
+      return stintOf(c, nextSteps, `${s.id}_2c${idx}`) ?? s;
+    });
+    push2Cycle(loop2);
+  }
+
+  for (const cid of altQCids.slice(0, 2)) {
+    const loop2 = loop.map((s, idx) => {
+      if (s.characterId !== cid) return s;
+      const c = charById.get(cid)!;
+      const nextSteps = stepsOf(s).filter(st => st.split('@')[0] !== 'q');
+      if (nextSteps.length === 0) return s;
+      return stintOf(c, nextSteps, `${s.id}_2q${idx}`) ?? s;
+    });
+    push2Cycle(loop2);
+  }
+
+  return [...out.values()];
+}

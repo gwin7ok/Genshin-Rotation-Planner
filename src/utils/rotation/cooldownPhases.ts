@@ -12,6 +12,28 @@ import { currentLanguage, t } from '../../i18n';
 import { charName, actionName, loc } from '../../i18n/loc';
 import { actionKindOf } from '../characterActions';
 
+interface SkillResetRule {
+  trigger: 'burst' | 'plunge';
+  minConstellation?: number;
+  requiresBurstDuration?: number;
+  alsoOnBurst?: boolean;
+}
+
+/** キャラ固有のスキル CT リセット規則（データ駆動） */
+const SKILL_RESET_RULES: Record<string, SkillResetRule> = {
+  '10000092-pyro': { trigger: 'plunge', requiresBurstDuration: 12, alsoOnBurst: true }, // 嘉明: Q 発動時＋Q 持続 12s 中の落下攻撃で E CT リセット
+  '10000051-cryo': { trigger: 'burst' }, // エウルア: Q 発動で E CT リセット
+  '10000096-pyro': { trigger: 'burst' }, // アルレッキーノ: Q 発動で E CT リセット
+  '10000047-anemo': { trigger: 'burst', minConstellation: 1 }, // 楓原万葉 1凸: Q 発動で E CT リセット
+  '10000020-electro': { trigger: 'burst' }, // レザー: Q 発動で E CT リセット
+};
+
+function activeSkillResetRule(char: RotationState['characters'][number]): SkillResetRule | undefined {
+  const rule = SKILL_RESET_RULES[char.id];
+  if (!rule) return undefined;
+  return CharacterModel.fromConfig(char).constellation >= (rule.minConstellation ?? 0) ? rule : undefined;
+}
+
 /** CT の計算: 共鳴・書き戻した値・領域による短縮・CT の開始位置 */
 export function computeCooldown(state: RotationState, sc: StintContext, ac: ActionContext): void {
   const { addViolationIssue, cdResonanceScale, ctReductionScaleAt, options, validationIssues } = state;
@@ -107,7 +129,7 @@ export function registerCooldownEvents(state: RotationState, sc: StintContext, a
         ctOffset: evOffset,
         cooldown: evCooldown,
         ...((actionDef?.charges ?? 1) > 1 ? { charges: actionDef!.charges } : {}),
-        ...(!isSpecial && (actionDef?.mode?.cooldownReduceOnExpire || sacrificialHits.length > 0) ? { forceQueue: true } : {}),
+        ...(!isSpecial && (actionDef?.mode?.cooldownReduceOnExpire || sacrificialHits.length > 0 || !!activeSkillResetRule(char)) ? { forceQueue: true } : {}),
         ...(recastActive ? { forceQueue: true, recastReset: { icdSeconds: recastRule!.icdSeconds, lifetime: effectSeconds } } : {}),
         ...(!isSpecial && actionDef?.spawnsTotem ? { spawnsTotem: { max: actionDef.spawnsTotem.max, ...totemTiming(actionDef.spawnsTotem, act.effectDuration ?? actionDef.effectDuration ?? 0, isRevelation(char)) } } : {}),
         ...(!isSpecial && actionDef?.nightsoul?.role === 'skill' ? { nightsoul: actionDef.nightsoul } : {}),
@@ -393,6 +415,38 @@ export function applySpecialRules(state: RotationState, sc: StintContext, ac: Ac
       };
       burstCooldowns.push(burstCDSpan);
       charStates[char.id].burstCooldowns.push(burstCDSpan);
+    }
+
+    const resetRule = activeSkillResetRule(char);
+    if (resetRule && (resetRule.trigger === 'burst' || resetRule.alsoOnBurst)) {
+      ctEvents.push({
+        key: `${char.id}:skill`,
+        time: actionStartTime,
+        ctOffset: 0,
+        cooldown: 0,
+        checked: false,
+        stintIndex: sIdx,
+        name: act.name,
+        releasesSkill: {},
+        onViolation: () => {},
+      });
+    }
+  }
+
+  if (act.type === 'plunge_low' || act.type === 'plunge_high') {
+    const resetRule = activeSkillResetRule(char);
+    if (resetRule?.trigger === 'plunge') {
+      ctEvents.push({
+        key: `${char.id}:skill`,
+        time: actionStartTime,
+        ctOffset: 0,
+        cooldown: 0,
+        checked: false,
+        stintIndex: sIdx,
+        name: act.name,
+        releasesSkill: { requiresBurstDuration: resetRule.requiresBurstDuration },
+        onViolation: () => {},
+      });
     }
   }
 

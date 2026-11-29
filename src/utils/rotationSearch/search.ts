@@ -12,7 +12,7 @@ import { appGcsimExtras } from '../gcsim/appGcsimExtras';
 import { calculateRotation } from '../rotationCalculator';
 import { aggregateDps, summarizeDamage, type DpsResult, type DpsRun } from '../gcsim/dpsCalc';
 import { runGcsimSample } from '../gcsim/gcsimClient';
-import { describe, generateCandidatesAsync, mergeAdjacentStints, neighborsOf, type Candidate, type SearchRole } from './candidates';
+import { describe, generateCandidatesAsync, mergeAdjacentStints, neighborsOf, twoCycleCandidates, type Candidate, type SearchRole } from './candidates';
 import { evaluateCandidates, evaluateCandidatesAsync, type ScoredCandidate } from './evaluate';
 import { canSupporterUseFreeNormal, canSupporterUseTriggerNormal, knowledgeSeeds } from './knowledgeSeeds';
 import type { KnowledgeBundle } from '../../masterdata/knowledge/types';
@@ -834,6 +834,36 @@ export async function searchRotation(args: SearchArgs): Promise<SearchOutcome> {
     }
     if (cancelled()) return { status: 'cancelled' };
     const okAll = r1.filter(r => r.dps !== undefined);
+    // 隔周 2 サイクル（交互 E/Q・隔周 Q）軽量パス: 対象キャラまたはエネルギー待ちがある上位 2 候補のみ最大 8 本を評価
+    if (!halt() && !args.seedsOnly && okAll.length > 0) {
+      const hasAltEqChar = characters.some(c => {
+        const e = c.availableActions.find(a => a.id === `${c.id}_e` && !a.gcsimUnsupported);
+        const q = c.availableActions.find(a => a.id === `${c.id}_q` && !a.gcsimUnsupported);
+        return e && q && (e.cooldown ?? 0) >= 22 && (q.cooldown ?? 0) < (e.cooldown ?? 0);
+      });
+      const top2ByRank = [...okAll].sort((x, y) => rankScoreOf(y, false) - rankScoreOf(x, false)).slice(0, 2);
+      const energyWaitChars = new Set<string>();
+      for (const r of top2ByRank) {
+        for (const w of r.energyWaits ?? []) if (w.waits > 0) energyWaitChars.add(w.characterId);
+      }
+      if (hasAltEqChar || energyWaitChars.size > 0) {
+        const twoCands: Candidate[] = [];
+        const tried2 = new Set<string>(r1.map(r => r.sc.candidate.label));
+        for (const r of top2ByRank) {
+          for (const c2 of twoCycleCandidates(characters, r.sc.candidate, { energyWaitChars })) {
+            if (!tried2.has(c2.label) && twoCands.length < 8) { tried2.add(c2.label); twoCands.push(c2); }
+          }
+        }
+        if (twoCands.length > 0) {
+          const ev2c = evaluateCandidates(characters, twoCands, { switchDelay: args.switchDelay, defHalt: args.defHalt, maxCtIssues: TOLERATED_CT_ISSUES });
+          if (ev2c.scored.length > 0) {
+            const r2c = await mapLimit(ev2c.scored, settings.runs1, 'refine', ev2c.scored.length, exploreSeconds);
+            r1.push(...r2c);
+            for (const x of r2c) if (x.dps !== undefined) okAll.push(x);
+          }
+        }
+      }
+    }
     // 診断用: アタッカーの割り当てごとの、探索中（短い戦闘時間）の最良
     const groupBestMap = new Map<string, { key: string; dps: number; label: string }>();
     for (const r of okAll) { const k = groupOf(r.sc); const cur = groupBestMap.get(k); if (!cur || r.dps! > cur.dps) groupBestMap.set(k, { key: k, dps: r.dps!, label: r.sc.candidate.label }); }

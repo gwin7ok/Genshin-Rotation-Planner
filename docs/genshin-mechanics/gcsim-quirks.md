@@ -60,3 +60,4 @@
 2. **`energyWaits` と `truncated`、およびビルドの ER・聖遺物（`undefined` でないか）** を確認（国際タルタリヤ仮値ビルドの聖遺物未装備・バッテリー渡し不足の即発見）。
 3. **監査実行（`node scripts/check-knowledge-quality.ts --strict`）** で、該当4キャラの辞書に肥大化・先頭汚染・不要な凸制限が無いか確認。
 4. **パイプライン脱落トレース**（`knowledgeSeeds` → `evaluate` → `stage1` → `山登り` → `rankScoreOf`）でどの段で王道ローテが落ちたかを特定。
+5. **複数敵（`target` 複数行）**：`targetStatements` は全敵を原点 `(0, 0)` に配置するため、拡散・開花・北斗 Q 跳弾・タルタリヤ断流などの範囲攻撃・連鎖判定はすべて複数体へ自然に命中する（Phase 7-② で 1 体 vs 2 体の 2.05〜2.30 倍スケールを確認済み）。

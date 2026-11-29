@@ -16,6 +16,8 @@ const server = await createServer({ server: { middlewareMode: true }, appType: '
 const cand = await server.ssrLoadModule('/src/utils/rotationSearch/candidates.ts');
 const ev = await server.ssrLoadModule('/src/utils/rotationSearch/evaluate.ts');
 const search = await server.ssrLoadModule('/src/utils/rotationSearch/search.ts');
+const calc = await server.ssrLoadModule('/src/utils/rotationCalculator.ts');
+const bgc = await server.ssrLoadModule('/src/utils/gcsim/buildGcsimConfig.ts');
 const cs = await server.ssrLoadModule('/src/utils/customStats.ts');
 
 const master: any[] = JSON.parse(fs.readFileSync('src/data/characters_master_data.json', 'utf8'));
@@ -184,6 +186,74 @@ const loopPicked = search.selectWithDiversity([lLeadX, lLeadY, lNoLead, lDiffLoo
   orderKeyOf: search.orderKeyOf, loopOrderKeyOf: search.loopOrderKeyOf, noCancelKeyOf: search.noCancelKeyOf, dedupKeyOf: (c: any) => c.id,
 });
 assert.deepEqual(loopPicked.map((c: any) => c.id), ['lx', 'ly', 'ld'], 'maxPerLoopOrder により lead 違いループ重複が抑えられ別ループが選出される');
+
+// Part A: 特殊 CT リセット（嘉明 Q 中落下・エウルア/アルレッキーノ/万葉C1 Q）
+const mkU = (n: string, cons?: number) => {
+  const m = master.find(c => c.name === n)!;
+  return { ...structuredClone(m), ...cs.defaultEquipmentFor(m.id, { weapons, artifacts }), ...(cons !== undefined ? { constellation: cons } : {}), customStats: cs.defaultCustomStatsFor(m.id) };
+};
+const gamingU = mkU('嘉明'); const xianyunU = mkU('閑雲'); const citU = mkU('シトラリ'); const benU = mkU('ベネット');
+const gamingResU = calc.calculateRotation([gamingU, xianyunU, citU, benU], [
+  cand.stintOf(benU, ['e', 'q'], 'ub0')!,
+  cand.stintOf(xianyunU, ['e', 'hp', 'q'], 'ux0')!,
+  cand.stintOf(citU, ['e', 'q'], 'uc0')!,
+  cand.stintOf(gamingU, ['e', 'hp', 'q', 'e', 'hp', 'e', 'hp', 'e', 'hp', 'e', 'hp', 'e', 'hp'], 'ug0')!,
+], { switchDelay: 0.5, loopStartIndex: 0, defHalt: true });
+assert.equal(gamingResU.validationIssues.filter((v: any) => v.severity === 'error').length, 0, '嘉明 E hP Q (E hP)×5 の CT 違反が 0 件');
+
+const eulaU = mkU('エウルア'); const raidenU = mkU('雷電将軍'); const fischlU = mkU('フィッシュル');
+const eulaResU = calc.calculateRotation([eulaU, raidenU, fischlU, benU], [
+  cand.stintOf(benU, ['e', 'q'], 'eb0')!,
+  cand.stintOf(fischlU, ['q'], 'ef0')!,
+  cand.stintOf(eulaU, ['e', 'q', 'n', 'n', 'n', 'n', 'e_hold', 'n', 'n', 'n', 'n'], 'ee0')!,
+  cand.stintOf(raidenU, ['e', 'q', 'n', 'n', 'n', 'ca', 'n', 'n', 'n', 'ca', 'n', 'n', 'n', 'ca'], 'er0')!,
+], { switchDelay: 0.5, loopStartIndex: 0, defHalt: true });
+assert.equal(eulaResU.validationIssues.filter((v: any) => v.severity === 'error').length, 0, 'エウルア E Q N×4 hE の CT 違反が 0 件');
+
+const arleU = mkU('アルレッキーノ');
+const arleResU = calc.calculateRotation([arleU, benU, xianyunU, citU], [
+  cand.stintOf(arleU, ['e', 'q', 'e'], 'ua0')!,
+  cand.stintOf(benU, ['e', 'q'], 'ub1')!,
+  cand.stintOf(citU, ['e', 'q'], 'uc1')!,
+  cand.stintOf(xianyunU, ['e', 'hp', 'q'], 'ux1')!,
+], { switchDelay: 0.5, loopStartIndex: 0, defHalt: true });
+assert.equal(arleResU.validationIssues.filter((v: any) => v.severity === 'error' && v.characterId === arleU.id && !v.message.includes('ループ2周目')).length, 0, 'アルレッキーノ E Q E（1周目）の CT 違反が 0 件');
+
+const kazC1U = mkU('楓原万葉', 1); const kazC0U = mkU('楓原万葉', 0);
+const kazC1ResU = calc.calculateRotation([kazC1U, raidenU, fischlU, benU], [
+  cand.stintOf(benU, ['e', 'q'], 'kb0')!,
+  cand.stintOf(fischlU, ['q'], 'kf0')!,
+  cand.stintOf(kazC1U, ['e', 'hp', 'q', 'e', 'hp'], 'kk1')!,
+  cand.stintOf(raidenU, ['e', 'q', 'n', 'n', 'n', 'ca', 'n', 'n', 'n', 'ca', 'n', 'n', 'n', 'ca'], 'kr0')!,
+], { switchDelay: 0.5, loopStartIndex: 0, defHalt: true });
+const kazC0ResU = calc.calculateRotation([kazC0U, raidenU, fischlU, benU], [
+  cand.stintOf(benU, ['e', 'q'], 'kb0')!,
+  cand.stintOf(fischlU, ['q'], 'kf0')!,
+  cand.stintOf(kazC0U, ['e', 'hp', 'q', 'e', 'hp'], 'kk0')!,
+  cand.stintOf(raidenU, ['e', 'q', 'n', 'n', 'n', 'ca', 'n', 'n', 'n', 'ca', 'n', 'n', 'n', 'ca'], 'kr0')!,
+], { switchDelay: 0.5, loopStartIndex: 0, defHalt: true });
+assert.equal(kazC1ResU.validationIssues.filter((v: any) => v.severity === 'error').length, 0, '万葉 C1 tE hP Q tE hP の CT 違反が 0 件');
+assert.ok(kazC0ResU.validationIssues.filter((v: any) => v.severity === 'error').length >= 1, '万葉 C0 tE hP Q tE hP は CT 違反あり');
+
+// Part B: 複数敵 (targetCount = 2, 3) の設定生成とキャッシュキー分離
+const t1 = bgc.targetStatements([bgc.DEFAULT_ENEMY]);
+const t2 = bgc.targetStatements([bgc.DEFAULT_ENEMY, bgc.DEFAULT_ENEMY]);
+const t3 = bgc.targetStatements([bgc.DEFAULT_ENEMY, bgc.DEFAULT_ENEMY, bgc.DEFAULT_ENEMY]);
+assert.equal(t1.length, 1); assert.equal(t2.length, 2); assert.equal(t3.length, 3);
+const cfg1 = bgc.buildGcsimConfig({ characters: party, stints: r.scored[0].candidate.stints, loopStartIndex: 0, switchDelay: 0.5, defHalt: true, weapons, artifacts, loopIterations: 2, enemies: [bgc.DEFAULT_ENEMY] });
+const cfg2 = bgc.buildGcsimConfig({ characters: party, stints: r.scored[0].candidate.stints, loopStartIndex: 0, switchDelay: 0.5, defHalt: true, weapons, artifacts, loopIterations: 2, enemies: [bgc.DEFAULT_ENEMY, bgc.DEFAULT_ENEMY] });
+assert.notEqual(cfg1.config, cfg2.config, '敵 1 体と 2 体で gcsim 設定文が異なり sampleCache キーが分離される');
+
+// Part C: 隔周 2 サイクル候補生成（交互 E/Q 対象ありで生成・非対象で 0 件）
+const fischlCand = {
+  id: 'fc', label: 'fc', assignment: { [fischlU.id]: 'subAttacker', [raidenU.id]: 'attacker' }, targetSeconds: 0, loopStartIndex: 0,
+  stints: [cand.stintOf(fischlU, ['e'], 'f0')!, cand.stintOf(raidenU, ['e', 'q', 'n', 'n', 'n', 'ca'], 'r0')!],
+};
+const twoC = cand.twoCycleCandidates([fischlU, raidenU], fischlCand);
+assert.equal(twoC.length, 1, 'フィッシュル入りでは交互 E/Q 2サイクル候補が生成される');
+assert.equal(twoC[0].op, 'twoCycle');
+assert.equal(twoC[0].stints.filter((s: any) => s.characterId === fischlU.id).length, 2, '2サイクルでフィッシュルが 2 回出る');
+assert.equal(cand.twoCycleCandidates(party, r.scored[0].candidate).length, 0, '非対象編成では 2サイクル候補が 0 件');
 
 console.log(`OK: 割り当て ${assignments.length} 通り・候補 ${a.length} 個・評価を通った ${r.scored.length}/${a.length} 個・プリセット/途中採用/多様性枠OK`);
 await server.close();

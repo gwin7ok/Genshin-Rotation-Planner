@@ -39,6 +39,8 @@ export interface CooldownEvent {
   spawnsTotem?: { max: number; delay: number; lifetime: number };
   /** 爆発: 場の設置物 1 つにつき、この枠（スキル）の先頭の CT を解放する（八重神子）。revelation が false なら、爆発のあと設置物が全部壊れる。検査はしない */
   releasesPerTotem?: { revelation: boolean };
+  /** 特殊 CT リセット（嘉明 Q 中落下・エウルア/アルレッキーノ/レザー/万葉C1+ Q）: 先頭のスキル CT を解放する */
+  releasesSkill?: { requiresBurstDuration?: number };
   /** 夜魂値（ヴァレサ）。skill = スキル（無料のスキルなら、回数も CT も使わない）、plunge = 落下攻撃、burst = 爆発 */
   nightsoul?: { role: 'skill' | 'plunge' | 'burst'; gain: number; max: number; blessingSeconds: number };
   stintIndex: number;
@@ -83,6 +85,7 @@ export function checkCooldownViolations(events: CooldownEvent[], loopStartIndex:
   const queuedSpans: Array<{ span: CooldownSpan; head: QueueHead<QueueTag> }> = [];
   const stockLogs = new Map<string, StockLog>();
   const cooldownEnd = new Map<string, number[]>();
+  const lastBurstTime = new Map<string, number>();
   // CT のキューを作る。キューで CT が始まった時点に、バー（1 周目の分だけ）を作る。バーの種類は、枠のキー（`キャラ:special` / `キャラ:skill`）で決まる
   const makeQueue = (ev: CooldownEvent, charges: number) => {
     // 回数が 2 以上の通常のスキルは、ストック数の変化（積まれている CT の数）を記録する
@@ -120,6 +123,13 @@ export function checkCooldownViolations(events: CooldownEvent[], loopStartIndex:
     let queue = queues.get(item.event.key);
     queue?.advance(item.time);
     const charId = ev.key.split(':')[0];
+    if (ev.key.endsWith(':burst')) lastBurstTime.set(charId, item.time);
+    if (ev.releasesSkill) {
+      const reqDur = ev.releasesSkill.requiresBurstDuration;
+      const inBurst = reqDur === undefined || item.time <= (lastBurstTime.get(charId) ?? -Infinity) + reqDur + 1e-6;
+      if (inBurst) queue?.release(item.time);
+      continue;
+    }
     // 祭礼の武器: スキルのダメージが当たった。使用者が場にいて、スキルが CT 中（先頭の CT がもう始まっている）で、武器の内部 CT が明けていれば、先頭の CT を捨てる（gcsim の ResetActionCooldown）。
     // スキルを使った時点で CT は積んであるが、CT が始まるのは少し後（CT 開始位置）。始まる前の命中では、gcsim の Cooldown が 0 なので、発動しない
     // 敵がダメージ無効の間は、ダメージが入らないので発動しない（幽境モード。D373）

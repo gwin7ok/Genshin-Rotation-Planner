@@ -86,6 +86,30 @@
     "min": 0
    },
    "evidence": "KQM Sim Database（db.kqm.gg）の行動の形: 34 件・平均 65.7k・最大 141.0k。e×2 q jump hp（探索の比較なし）。凸数: 使われている設定の最小は 0 凸（34 件。分布 0〜6 凸 = 34/0/0/0/0/0/0）"
+  },
+  {
+   "name": "E×3→Q→（ジャンプ→落下）×n（1凸）",
+   "role": "attacker",
+   "slot": 40,
+   "use": [
+    "e",
+    "e",
+    "e",
+    "q"
+   ],
+   "fill": [
+    "jump",
+    "hp"
+   ],
+   "fillRepeat": [
+    4,
+    5,
+    6
+   ],
+   "constellation": {
+    "min": 1
+   },
+   "evidence": "Phase 6-2 凸分岐: 1凸スキル3回チャージによる粒子確保＋落下連打"
   }
  ]
 }

@@ -3,22 +3,6 @@
  "wikiUrl": "https://wikiwiki.jp/genshinwiki/%E3%83%A0%E3%82%A2%E3%83%A9%E3%83%8B",
  "archetypes": [
   {
-   "name": "E のあと 噛みつき（N×3〜4）",
-   "role": "attacker",
-   "slot": 40,
-   "use": [
-    "e"
-   ],
-   "fill": [
-    "n"
-   ],
-   "fillRepeat": [
-    3,
-    4
-   ],
-   "evidence": "Phase 5-1 実戦検証: 単水編成でQが回らない場合の王道サメバイト運用"
-  },
-  {
    "name": "E・Q のあと 噛みつき（N×3〜4）",
    "role": "attacker",
    "slot": 40,
@@ -34,6 +18,25 @@
     4
    ],
    "evidence": "Phase 5-1 実戦検証: Q込みサメバイト運用"
+  },
+  {
+   "name": "E のあと 噛みつき（N×3〜4・単水時短）",
+   "role": "attacker",
+   "slot": 40,
+   "use": [
+    "e"
+   ],
+   "fill": [
+    "n"
+   ],
+   "fillRepeat": [
+    3,
+    4
+   ],
+   "when": {
+    "maxSameElement": 1
+   },
+   "evidence": "Phase 5-1 実戦検証: 単水編成でQが回らない場合の王道サメバイト運用"
   },
   {
    "name": "E・通常攻撃・E（絵巻 4 セット型）",

@@ -71,6 +71,9 @@
     2,
     3
    ],
+   "when": {
+    "noOtherAttacker": true
+   },
    "evidence": "Phase 3-1精鋭辞書: 1周完結E→Q→N3C型"
   },
   {

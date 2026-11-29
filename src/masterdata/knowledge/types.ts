@@ -12,6 +12,22 @@ export interface ArchetypePart {
   use: string[];
 }
 
+export type KnowledgeElement = 'pyro' | 'hydro' | 'anemo' | 'electro' | 'dendro' | 'cryo' | 'geo';
+
+/** 運用型の編成条件フィルタ（指定された条件をすべて満たすとき有効） */
+export interface ArchetypeCondition {
+  /** 編成内に指定元素のキャラがそれぞれ 1 人以上いる */
+  elements?: KnowledgeElement[];
+  /** 編成全員が指定元素のみで構成されている */
+  onlyElements?: KnowledgeElement[];
+  /** 当人と同元素のキャラが編成に何人以上いるか */
+  minSameElement?: number;
+  /** 当人と同元素のキャラが編成に何人以下いるか */
+  maxSameElement?: number;
+  /** 当人以外の専任アタッカー（roles が ['attacker'] 等）が編成にいない場合のみ有効 */
+  noOtherAttacker?: boolean;
+}
+
 /** 運用型: 編成の中での、そのキャラの使い方（出場の組み方） */
 export interface Archetype {
   /** 型の名前（表示・記録用） */
@@ -46,6 +62,10 @@ export interface Archetype {
   withCharacters?: string[];
   /** true のとき、このキャラが西風シリーズの武器を装備しているときだけ使う（西風粒子を出すための通常攻撃を挟む型など） */
   requiresFavonius?: boolean;
+  /** true のとき、このキャラが祭礼シリーズの武器を装備しているときだけ使う（CT リセットによるスキル 2 連打型など） */
+  requiresSacrificial?: boolean;
+  /** 編成条件フィルタ（省略時は条件なし） */
+  when?: ArchetypeCondition;
   /** 根拠（gcsim の実測・手組みなど。文章の転載はしない） */
   evidence: string;
 }

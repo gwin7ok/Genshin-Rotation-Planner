@@ -216,6 +216,8 @@ for (const entry of KNOWLEDGE) {
                 reasons.push(`凸制限 min=${a.constellation.min}`);
             }
             if (a.requiresFavonius) reasons.push('西風限定');
+            if (a.requiresSacrificial) reasons.push('祭礼限定');
+            if (a.when) reasons.push('編成条件(when)限定');
             if (a.use.length >= 10) reasons.push(`useが長大(${a.use.length}手)`);
             if ((a.then?.length ?? 0) >= 2) reasons.push(`1周${1 + (a.then?.length ?? 0)}回出場`);
             if (mc?.roles?.length) {

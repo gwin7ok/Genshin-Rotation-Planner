@@ -74,5 +74,57 @@ assert.deepEqual(view(ks.knowledgeSeeds([{ ...bennett, constellation: 5, weaponI
 assert.deepEqual(view(ks.knowledgeSeeds([{ ...bennett, constellation: 5, weaponId: '11401' }, hutao], favBundle)), ['ベネット[e,n]→胡桃[e]', 'ベネット[e]→胡桃[e]'], '西風武器を装備していれば requiresFavonius の形も使う');
 assert.deepEqual(view(ks.knowledgeSeeds([{ ...bennett, constellation: 6, weaponId: '11405' }, hutao], favBundle)), ['ベネット[e,n]→胡桃[e]', 'ベネット[e]→胡桃[e]'], '元素付与状態（ベネット 6 凸）なら西風以外の武器でも N の形を捨てない');
 assert.equal(new Set(base.map(shape)).size, base.length, '重複なし');
+
+// 1. 祭礼武器あり／なしで requiresSacrificial 運用型が出し分けられること
+const xingqiu = mk('行秋');
+const sacBundle = {
+  [xingqiu.id]: { archetypes: [arche('supporter', 10, ['q', 'e', 'e'], { requiresSacrificial: true }), arche('supporter', 10, ['e', 'q'])] },
+  [hutao.id]: { archetypes: [arche('attacker', 40, ['e'])] },
+};
+const viewOf = (p: any[], seeds: any[]) => seeds.map(s => s.stints.map((x: any) => `${p.find(c => c.id === x.characterId)!.name}[${x.actions.map((a: any) => String(a.actionTypeId).replace(/^\d+-[a-z]+_/, '')).join(',')}]`).join('→'));
+assert.deepEqual(viewOf([xingqiu, hutao], ks.knowledgeSeeds([{ ...xingqiu, weaponId: '11401' }, hutao], sacBundle)), ['行秋[e,q]→胡桃[e]'], '非祭礼時は requiresSacrificial を除外');
+assert.deepEqual(viewOf([xingqiu, hutao], ks.knowledgeSeeds([{ ...xingqiu, weaponId: '11403' }, hutao], sacBundle)), ['行秋[q,e,e]→胡桃[e]', '行秋[e,q]→胡桃[e]'], '祭礼の剣装備時は requiresSacrificial を採用');
+
+// 2. 龍殺し（TTDS 14302）装備の非アタッカーがアタッカー直前へ配置されること
+const sucrose = mk('スクロース');
+const ttdsParty = [{ ...sucrose, weaponId: '14302' }, bennett, hutao];
+const ttdsBundle = {
+  [sucrose.id]: { archetypes: [arche('supporter', 10, ['e'])] },
+  [bennett.id]: { archetypes: [arche('supporter', 20, ['e', 'q'])] },
+  [hutao.id]: { archetypes: [arche('attacker', 40, ['e'], { fill: ['n'], fillRepeat: [1] })] },
+};
+assert.deepEqual(viewOf(ttdsParty, ks.knowledgeSeeds(ttdsParty, ttdsBundle)), ['ベネット[e,q]→スクロース[e]→胡桃[e]→胡桃[n]'], '龍殺し持ちスクロースがベネットより後ろ・胡桃直前へ配置される');
+
+// 3. 実知識辞書の凸数切替（胡桃 0/1凸、リオセスリ 0/1凸、ファルザン 0/6凸、申鶴 0/1凸）
+const { KNOWLEDGE } = await server.ssrLoadModule('/src/masterdata/knowledge/characters.ts');
+const fullBundle = Object.fromEntries(KNOWLEDGE.map((k: any) => [k.characterId, k]));
+const hasArch = (c: any, p: any[], substr: string) => ks.applicableArchetypes(c, fullBundle, new Set(p.map(x => x.id)), p).some((a: any) => a.name.includes(substr));
+assert.equal(hasArch({ ...hutao, constellation: 0 }, [hutao], '1凸定番'), false, '胡桃0凸では1凸定番(N2CD)が出ない');
+assert.equal(hasArch({ ...hutao, constellation: 1 }, [hutao], '1凸定番'), true, '胡桃1凸では1凸定番(N2CD)が出る');
+const wrio = mk('リオセスリ');
+assert.equal(hasArch({ ...wrio, constellation: 0 }, [wrio], '1 凸'), false, 'リオセスリ0凸では1凸強化重撃が出ない');
+assert.equal(hasArch({ ...wrio, constellation: 1 }, [wrio], '1 凸'), true, 'リオセスリ1凸では1凸強化重撃が出る');
+const faruzan = mk('ファルザン');
+const hasExactArch = (c: any, p: any[], exact: string) => ks.applicableArchetypes(c, fullBundle, new Set(p.map(x => x.id)), p).some((a: any) => a.name === exact);
+assert.equal(hasExactArch({ ...faruzan, constellation: 0 }, [faruzan], 'Q（KQM）'), false, 'ファルザン0凸では6凸単体Qが出ない');
+assert.equal(hasExactArch({ ...faruzan, constellation: 6 }, [faruzan], 'Q（KQM）'), true, 'ファルザン6凸では6凸単体Qが出る');
+const shenhe = mk('申鶴');
+assert.equal(hasArch({ ...shenhe, constellation: 0 }, [shenhe], '1凸2チャージ'), false, '申鶴0凸では1凸2チャージが出ない');
+assert.equal(hasArch({ ...shenhe, constellation: 1 }, [shenhe], '1凸2チャージ'), true, '申鶴1凸では1凸2チャージが出る');
+
+// 4. when 条件（maxSameElement / onlyElements / noOtherAttacker）と 0 件安全弁フォールバック
+const mualani = mk('ムアラニ');
+const yelan = mk('夜蘭');
+const whenBundle = {
+  [mualani.id]: { archetypes: [arche('attacker', 40, ['e', 'q']), arche('attacker', 40, ['e'], { when: { maxSameElement: 1 } })] },
+  [bennett.id]: { archetypes: [arche('supporter', 10, ['e'], { when: { onlyElements: ['pyro', 'electro'] } })] },
+  [xiangling.id]: { archetypes: [arche('attacker', 40, ['q'], { when: { noOtherAttacker: true } }), arche('subAttacker', 20, ['e', 'q'])] },
+};
+assert.equal(ks.applicableArchetypes(mualani, whenBundle, new Set([mualani.id, bennett.id]), [mualani, bennett]).length, 2, '単水では maxSameElement: 1 が有効');
+assert.equal(ks.applicableArchetypes(mualani, whenBundle, new Set([mualani.id, yelan.id]), [mualani, yelan]).length, 1, '2水では maxSameElement: 1 が除外');
+assert.equal(ks.applicableArchetypes(bennett, whenBundle, new Set([bennett.id, mualani.id]), [bennett, mualani]).length, 1, 'onlyElements 全除外時は安全弁でフォールバックする');
+assert.equal(ks.applicableArchetypes(xiangling, whenBundle, new Set([xiangling.id, hutao.id]), [xiangling, hutao]).some((a: any) => a.role === 'attacker'), false, '専任アタッカー(胡桃)ありでは noOtherAttacker が除外される');
+assert.equal(ks.applicableArchetypes(xiangling, whenBundle, new Set([xiangling.id, bennett.id]), [xiangling, bennett]).some((a: any) => a.role === 'attacker'), true, '専任アタッカーなしでは noOtherAttacker が維持される');
+
 console.log('OK: 続きの出場を含む出発点の組み立て');
 await server.close();

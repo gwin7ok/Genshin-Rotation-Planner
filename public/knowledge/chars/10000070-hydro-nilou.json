@@ -32,7 +32,13 @@
      ]
     }
    ],
-   "evidence": "Phase 3-1精鋭辞書: 水環展開→後半Q水付着形"
+   "when": {
+    "onlyElements": [
+     "hydro",
+     "dendro"
+    ]
+   },
+   "evidence": "Phase 3-1精鋭辞書: 水環展開→後半Q水付着形（開花パ限定）"
   },
   {
    "name": "E×4（スキル連打水環）",

@@ -21,7 +21,18 @@ const fileNameOf = (id: string, englishName: string): string =>
 const fileOf = new Map(KNOWLEDGE.map(k => [k.characterId, fileNameOf(k.characterId, master.find(m => m.id === k.characterId)!.englishName)]));
 if (new Set(fileOf.values()).size !== fileOf.size) { console.error('辞書のファイル名が重複しています'); process.exit(1); }
 // 続きの出場（then）の検査: 各出場の slot は、use の slot より大きく、小さい順で、動作が空でない
+const VALID_ELEMENTS = new Set(['pyro', 'hydro', 'anemo', 'electro', 'dendro', 'cryo', 'geo']);
 for (const k of KNOWLEDGE) for (const a of k.archetypes) {
+  if (a.when) {
+    for (const el of [...(a.when.elements ?? []), ...(a.when.onlyElements ?? [])]) {
+      if (!VALID_ELEMENTS.has(el)) { console.error(`when の元素名が不正: ${k.characterId} ${a.name} (${el})`); process.exit(1); }
+    }
+    if (a.when.minSameElement !== undefined && a.when.minSameElement < 1) { console.error(`when.minSameElement が不正: ${k.characterId} ${a.name}`); process.exit(1); }
+    if (a.when.maxSameElement !== undefined && a.when.maxSameElement < 1) { console.error(`when.maxSameElement が不正: ${k.characterId} ${a.name}`); process.exit(1); }
+    if (a.when.minSameElement !== undefined && a.when.maxSameElement !== undefined && a.when.minSameElement > a.when.maxSameElement) {
+      console.error(`when の同元素人数範囲が不正: ${k.characterId} ${a.name} (min=${a.when.minSameElement} > max=${a.when.maxSameElement})`); process.exit(1);
+    }
+  }
   const cn = a.constellation;
   if (cn && ((cn.min ?? 0) < 0 || (cn.max ?? 6) > 6 || (cn.min ?? 0) > (cn.max ?? 6))) { console.error(`凸数の範囲が不正: ${k.characterId} ${a.name}（0〜6 で、min ≤ max）`); process.exit(1); }
   let prev = a.slot;

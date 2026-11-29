@@ -27,7 +27,7 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
     characterId: '10000070-hydro', // ニィロウ
     archetypes: [
       { name: 'E→N×2→E（最速水環）', role: 'supporter', slot: 10, use: ['e', 'n', 'n', 'e'], evidence: 'Phase 3-1精鋭辞書＋KQM新集計: 最速水環展開形' },
-      { name: 'E→N×2→E のあと、もう一度 Q', role: 'supporter', slot: 10, use: ['e', 'n', 'n', 'e'], then: [{ slot: 30, use: ['q'] }], evidence: 'Phase 3-1精鋭辞書: 水環展開→後半Q水付着形' },
+      { name: 'E→N×2→E のあと、もう一度 Q', role: 'supporter', slot: 10, use: ['e', 'n', 'n', 'e'], then: [{ slot: 30, use: ['q'] }], when: { onlyElements: ['hydro', 'dendro'] }, evidence: 'Phase 3-1精鋭辞書: 水環展開→後半Q水付着形（開花パ限定）' },
       { name: 'E×4（スキル連打水環）', role: 'supporter', slot: 10, use: ['e', 'e', 'e', 'e'], evidence: 'Phase 3-1精鋭辞書: 手組み月開花実績(E×4水環)' },
     ],
   },
@@ -93,6 +93,7 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
       { name: 'Q→E', role: 'supporter', slot: 20, use: ['q', 'e'], evidence: 'Phase 3-1精鋭辞書: 短縮交代形' },
       { name: 'Q→N→E→ダッシュ→N×2', role: 'supporter', slot: 10, use: ['q', 'n', 'e', 'dash', 'n', 'n'], evidence: 'Phase 3-1精鋭辞書＋KQM新集計: 祭礼/西風連動追撃形' },
       { name: 'Q→N のあと、もう一度 E→ダッシュ→N×2', role: 'supporter', slot: 10, use: ['q', 'n'], then: [{ slot: 30, use: ['e', 'dash', 'n', 'n'] }], evidence: 'Phase 3-1精鋭辞書＋KQM新集計: 2回出場型' },
+      { name: 'Q→E×2→N（祭礼2連スキル）', role: 'supporter', slot: 10, use: ['q', 'e', 'e', 'n'], requiresSacrificial: true, evidence: 'Phase 6-2 祭礼連動: 祭礼の剣CTリセットによる2連スキル粒子供給形' },
     ],
   },
   {
@@ -100,7 +101,7 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
     archetypes: [
       { name: '初動E→爆発中N3C→末尾E締め', role: 'attacker', slot: 40, use: ['q'], fill: ['n', 'n', 'n', 'ca'], fillRepeat: [2, 3], lead: ['e'], tail: ['e'], evidence: 'Phase 3-1精鋭辞書: 初動E(295件)＋王道N3C＋末尾E締め(42.0k)' },
       { name: '初動E→爆発中N4D→末尾E締め', role: 'attacker', slot: 40, use: ['q'], fill: ['n', 'n', 'n', 'n', 'dash'], fillRepeat: [2, 3], lead: ['e'], tail: ['e'], evidence: 'Phase 3-1精鋭辞書＋KQM新集計(151件/32.8%): N4Dループ＋末尾E締め' },
-      { name: 'E・Q のあと N3C 連打', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['n', 'n', 'n', 'ca'], fillRepeat: [2, 3], evidence: 'Phase 3-1精鋭辞書: 1周完結E→Q→N3C型' },
+      { name: 'E・Q のあと N3C 連打', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['n', 'n', 'n', 'ca'], fillRepeat: [2, 3], when: { noOtherAttacker: true }, evidence: 'Phase 3-1精鋭辞書: 1周完結E→Q→N3C型' },
       { name: 'E だけ（控え雷付着）', role: 'supporter', slot: 10, use: ['e'], evidence: 'Phase 3-1精鋭辞書＋KQM新集計(16件): 超開花/激化サポーター形' },
     ],
   },
@@ -204,6 +205,7 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
       { name: 'ジャンプ→E→落下の繰り返し', role: 'attacker', slot: 40, use: ['q'], fill: ['jump', 'e', 'hp'], fillRepeat: [3, 4, 5], evidence: 'Wiki 本文のコンボの記述: 爆発中の、ジャンプ→スキル→落下攻撃の基本の動き（探索の比較なし）' },
       { name: 'E×2・Q・通常攻撃・重撃のあと 落下を繰り返す', role: 'attacker', slot: 40, use: ['e', 'e', 'q', 'n', 'n', 'ca'], fill: ['jump', 'hp'], fillRepeat: [4, 5, 6], evidence: '編成例の探索（魈・閑雲・ファルザン・フリーナ）の上位に出る形。実測: 閑雲編成で 43.2k → 48.4k（207 秒）。条件なしにして、鍾離・ファルザン・ベネットの編成で 19.5k → 33.1k、鍾離・ジン・アルベドの編成で 21.5k → 21.2k（同じ）' },
       { name: 'E×2→Q→（ジャンプ→落下）×n', role: 'attacker', slot: 40, use: ['e', 'e', 'q', 'jump', 'hp'], fill: ['jump', 'hp'], fillRepeat: [4, 6, 8], constellation: { min: 0 }, evidence: 'KQM Sim Database（db.kqm.gg）の行動の形: 34 件・平均 65.7k・最大 141.0k。e×2 q jump hp（探索の比較なし）。凸数: 使われている設定の最小は 0 凸（34 件。分布 0〜6 凸 = 34/0/0/0/0/0/0）' },
+      { name: 'E×3→Q→（ジャンプ→落下）×n（1凸）', role: 'attacker', slot: 40, use: ['e', 'e', 'e', 'q'], fill: ['jump', 'hp'], fillRepeat: [4, 5, 6], constellation: { min: 1 }, evidence: 'Phase 6-2 凸分岐: 1凸スキル3回チャージによる粒子確保＋落下連打' },
     ],
   },
   {
@@ -396,7 +398,7 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
       { name: 'E→ダッシュ→Q（翠緑＋熟知バフ）', role: 'supporter', slot: 20, use: ['e', 'dash', 'q'], evidence: 'Phase 3-2精鋭辞書＋KQM新集計: 6.0% 最多翠緑＋熟知バフ形' },
       { name: 'E→ダッシュ（時短拡散）', role: 'supporter', slot: 20, use: ['e', 'dash'], evidence: 'Phase 3-2精鋭辞書＋KQM新集計: 爆発省略時短拡散形' },
       { name: 'N→E→ダッシュ（拡散トリガー）', role: 'supporter', slot: 20, use: ['n', 'e', 'dash'], evidence: 'Phase 3-2精鋭辞書＋KQM新集計: 通常付着からの翠緑拡散形' },
-      { name: 'E→Q のあと N2C 連打（ドライバー）', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['n', 'n', 'ca'], fillRepeat: [3, 4], evidence: 'Phase 3-2精鋭辞書＋KQM新集計: 感電/開花ドライバー形' },
+      { name: 'E→Q のあと N2C 連打（ドライバー）', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['n', 'n', 'ca'], fillRepeat: [3, 4], when: { noOtherAttacker: true }, evidence: 'Phase 3-2精鋭辞書＋KQM新集計: 感電/開花ドライバー形' },
     ],
   },
   {
@@ -643,7 +645,7 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
     archetypes: [
       { name: 'e_hold q の出場', role: 'supporter', slot: 10, use: ['e_hold', 'q'], evidence: '自動編成（ディオナ + 雷電将軍・ベネット・フリーナ）の探索の上位に出る形。実測（最短の設定）: 41.6k → 41.4k' },
       { name: 'E_HOLD→N→Q→N（KQM）', role: 'supporter', slot: 10, use: ['e_hold', 'n', 'q', 'n'], requiresFavonius: true, evidence: 'KQM Sim Database（db.kqm.gg）の単数回の形: ディオナ 69 件中 7 件。平均 51.8k（最大 59.9k）。凸数: 使われている設定の最小は 6 凸（分布 0〜6 凸 = 0/0/0/0/0/0/7）（探索の比較なし）' },
-      { name: 'Q→E_HOLD×2（KQM）', role: 'supporter', slot: 10, use: ['q', 'e_hold', 'e_hold'], evidence: 'KQM Sim Database（db.kqm.gg）の単数回の形: ディオナ 69 件中 3 件。平均 79.2k（最大 107.2k）。凸数: 使われている設定の最小は 6 凸（分布 0〜6 凸 = 0/0/0/0/0/0/3）（探索の比較なし）' },
+      { name: 'Q→E_HOLD×2（KQM）', role: 'supporter', slot: 10, use: ['q', 'e_hold', 'e_hold'], requiresSacrificial: true, evidence: 'KQM Sim Database（db.kqm.gg）の単数回の形: ディオナ 69 件中 3 件。平均 79.2k（最大 107.2k）。凸数: 使われている設定の最小は 6 凸（分布 0〜6 凸 = 0/0/0/0/0/0/3）（探索の比較なし）' },
       { name: 'E→Q→N のあと、もう一度 E→DASH', role: 'supporter', slot: 10, use: ['e', 'q', 'n'], then: [{ slot: 30, use: ['e', 'dash'] }], requiresFavonius: true, evidence: 'KQM Sim Database（db.kqm.gg）の複数回出場の形: ディオナ 69 件中 3 件。平均 18.2k（最大 19.2k）。凸数: 使われている設定の最小は 6 凸（分布 0〜6 凸 = 0/0/0/0/0/0/3）（探索の比較なし）' },
     ],
   },
@@ -669,7 +671,7 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
     archetypes: [
       { name: 'Q→E', role: 'subAttacker', slot: 20, use: ['q', 'e'], evidence: 'Wiki 本文のコンボの記述: 爆発→スキルで、旗指物の効果を乗せたスキルが撃てる（探索の比較なし）' },
       { name: 'e q の出場', role: 'supporter', slot: 30, use: ['e', 'q'], evidence: '自動編成（ゴロー + 雷電将軍・ベネット・フリーナ）の探索の上位に出る形。実測（最短の設定）: 37.7k → 37.8k' },
-      { name: 'E→Q のあと、もう一度 N×2→E→Q', role: 'supporter', slot: 10, use: ['e', 'q'], then: [{ slot: 30, use: ['n', 'n', 'e', 'q'] }], requiresFavonius: true, evidence: 'KQM Sim Database（db.kqm.gg）の複数回出場の形: ゴロー 92 件中 8 件。平均 42.6k（最大 47.5k）。凸数: 使われている設定の最小は 6 凸（分布 0〜6 凸 = 0/0/0/0/0/0/8）（探索の比較なし）' },
+      { name: 'E→Q のあと、もう一度 N×2→E→Q', role: 'supporter', slot: 10, use: ['e', 'q'], then: [{ slot: 30, use: ['n', 'n', 'e', 'q'] }], requiresFavonius: true, when: { minSameElement: 3 }, evidence: 'KQM Sim Database（db.kqm.gg）の複数回出場の形: ゴロー 92 件中 8 件。平均 42.6k（最大 47.5k）。凸数: 使われている設定の最小は 6 凸（分布 0〜6 凸 = 0/0/0/0/0/0/8）（探索の比較なし）' },
       { name: 'E→Q のあと、もう一度 E→N', role: 'supporter', slot: 10, use: ['e', 'q'], then: [{ slot: 30, use: ['e', 'n'] }], requiresFavonius: true, evidence: 'KQM Sim Database（db.kqm.gg）の複数回出場の形: ゴロー 92 件中 3 件。平均 41.1k（最大 48.8k）。凸数: 使われている設定の最小は 6 凸（分布 0〜6 凸 = 0/0/0/0/0/0/3）（探索の比較なし）' },
       { name: 'e→n', role: 'subAttacker', slot: 20, use: ['e', 'n'], requiresFavonius: true, evidence: 'KQM Sim Database（db.kqm.gg）の行動の形: 12 件・平均 104.4k・最大 406.2k。e n（探索の比較なし）。凸数: 使われている設定の最小は 6 凸（12 件。分布 0〜6 凸 = 0/0/0/0/0/0/12）' },
     ],
@@ -678,7 +680,7 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
     characterId: '10000056-electro',
     archetypes: [
       { name: 'E→重撃→Q', role: 'supporter', slot: 30, use: ['e', 'ca', 'q'], evidence: 'Phase 3-1精鋭辞書＋王道プローブ42.0k（粒子供給＋バフ）' },
-      { name: 'E→Q（短縮バフ）', role: 'supporter', slot: 30, use: ['e', 'q'], evidence: 'Phase 3-1精鋭辞書: 2凸以上や時間短縮用のE→Q形' },
+      { name: 'E→Q（2凸以上・烏羽直出し）', role: 'supporter', slot: 30, use: ['e', 'q'], constellation: { min: 2 }, evidence: 'Phase 3-1精鋭辞書: 2凸以上（烏羽直出し）や時間短縮用のE→Q形' },
       { name: 'E→CA のあと、もう一度 Q', role: 'supporter', slot: 10, use: ['e', 'ca'], then: [{ slot: 30, use: ['q'] }], evidence: 'Phase 3-1精鋭辞書＋KQM新集計(24件/17.0%, 最多): 分割バフ型' },
     ],
   },
@@ -1075,8 +1077,8 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
   {
     characterId: '10000102-hydro',
     archetypes: [
-      { name: 'E のあと 噛みつき（N×3〜4）', role: 'attacker', slot: 40, use: ['e'], fill: ['n'], fillRepeat: [3, 4], evidence: 'Phase 5-1 実戦検証: 単水編成でQが回らない場合の王道サメバイト運用' },
       { name: 'E・Q のあと 噛みつき（N×3〜4）', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['n'], fillRepeat: [3, 4], evidence: 'Phase 5-1 実戦検証: Q込みサメバイト運用' },
+      { name: 'E のあと 噛みつき（N×3〜4・単水時短）', role: 'attacker', slot: 40, use: ['e'], fill: ['n'], fillRepeat: [3, 4], when: { maxSameElement: 1 }, evidence: 'Phase 5-1 実戦検証: 単水編成でQが回らない場合の王道サメバイト運用' },
       { name: 'E・通常攻撃・E（絵巻 4 セット型）', role: 'supporter', slot: 10, use: ['e', 'n', 'e'], evidence: 'Wiki 本文の運用の記述から解釈（探索の比較なし）: スキル → 通常 1 回 → スキル解除の流れ' },
     ],
   },
@@ -1084,7 +1086,7 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
     characterId: '10000106-pyro',
     archetypes: [
       { name: '先置きE のあと Q→重撃連打（メイン）', role: 'attacker', slot: 10, use: ['e'], then: [{ slot: 40, use: ['q'] }], fill: ['ca'], fillRepeat: [3, 4, 5], evidence: 'Phase 3-2精鋭辞書＋KQM新集計: 先置きE→Q重撃メイン形' },
-      { name: 'E→Q のあと重撃連打', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['ca'], fillRepeat: [3, 4, 5], evidence: 'Phase 3-2精鋭辞書＋KQM新集計: EQ連続重撃メイン形' },
+      { name: 'E→Q のあと重撃連打', role: 'attacker', slot: 40, use: ['e', 'q'], fill: ['ca'], fillRepeat: [3, 4, 5], when: { noOtherAttacker: true }, evidence: 'Phase 3-2精鋭辞書＋KQM新集計: EQ連続重撃メイン形' },
       { name: 'Q→E（爆発＋控え炎サブ）', role: 'subAttacker', slot: 20, use: ['q', 'e'], evidence: 'Phase 3-2精鋭辞書＋KQM新集計: 7.6% 最多Q→E控え炎サブ形' },
       { name: 'Q→CA→E→ダッシュ（瞬間火力サブ）', role: 'subAttacker', slot: 20, use: ['q', 'ca', 'e', 'dash'], evidence: 'Phase 3-2精鋭辞書＋KQM新集計: 4.7% 瞬間火力サブ形' },
     ],

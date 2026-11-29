@@ -58,6 +58,19 @@
     }
    ],
    "evidence": "Phase 3-1精鋭辞書＋KQM新集計: 2回出場型"
+  },
+  {
+   "name": "Q→E×2→N（祭礼2連スキル）",
+   "role": "supporter",
+   "slot": 10,
+   "use": [
+    "q",
+    "e",
+    "e",
+    "n"
+   ],
+   "requiresSacrificial": true,
+   "evidence": "Phase 6-2 祭礼連動: 祭礼の剣CTリセットによる2連スキル粒子供給形"
   }
  ]
 }

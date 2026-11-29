@@ -4,7 +4,7 @@
  * 総当たりでは、全部そろった形（ニィロウ E×4 + ラウマの長押し + コロンビーナの先置きと重撃…）に届かないので、そろえた形で出発点にする。
  */
 import type { CharacterConfig, Stint } from '../../types/genshin';
-import type { Archetype, KnowledgeBundle } from '../../masterdata/knowledge/types';
+import type { Archetype, ArchetypeCondition, KnowledgeBundle, KnowledgeElement } from '../../masterdata/knowledge/types';
 import { stintOf, type SearchRole } from './candidates';
 import { defaultConstellation } from '../../models/CharacterModel';
 
@@ -29,6 +29,14 @@ function permutations<T>(xs: T[]): T[][] {
 /** 西風シリーズの武器 ID（西風剣・西風大剣・西風長槍・西風秘典・西風猟弓） */
 export const FAVONIUS_WEAPON_IDS = new Set(['11401', '12401', '13407', '14401', '15401']);
 export const isFavoniusWeapon = (weaponId?: string): boolean => !!weaponId && FAVONIUS_WEAPON_IDS.has(weaponId);
+
+/** 祭礼シリーズの武器 ID（祭礼の剣・祭礼の大剣・祭礼の断片・祭礼の弓） */
+export const SACRIFICIAL_WEAPON_IDS = new Set(['11403', '12403', '14403', '15403']);
+export const isSacrificialWeapon = (weaponId?: string): boolean => !!weaponId && SACRIFICIAL_WEAPON_IDS.has(weaponId);
+
+/** 龍殺しの英傑譚の武器 ID */
+export const TTDS_WEAPON_ID = '14302';
+export const isTtdsWeapon = (weaponId?: string): boolean => weaponId === TTDS_WEAPON_ID;
 
 /** スキル・爆発で無凸から自身の通常攻撃に元素付与・元素変化・元素追撃が発生するサポーター／サブアタッカー */
 export const SELF_ELEMENT_NORMAL_IDS = new Set([
@@ -116,14 +124,35 @@ export function canUseFavoniusOrElementNormal(c: CharacterConfig, party?: Charac
   return false;
 }
 
+function matchesWhen(c: CharacterConfig, when: ArchetypeCondition, party?: CharacterConfig[]): boolean {
+  if (!party || party.length === 0) return true;
+  if (when.elements && !when.elements.every(el => party.some(p => p.element === el))) return false;
+  if (when.onlyElements && !party.every(p => when.onlyElements!.includes(p.element as KnowledgeElement))) return false;
+  if (when.minSameElement !== undefined || when.maxSameElement !== undefined) {
+    const sameCount = party.filter(p => p.element === c.element).length;
+    if (when.minSameElement !== undefined && sameCount < when.minSameElement) return false;
+    if (when.maxSameElement !== undefined && sameCount > when.maxSameElement) return false;
+  }
+  if (when.noOtherAttacker) {
+    const hasOtherDedicated = party.some(p => p.id !== c.id && p.roles?.length === 1 && p.roles[0] === 'attacker');
+    if (hasOtherDedicated) return false;
+  }
+  return true;
+}
+
 export function applicableArchetypes(c: CharacterConfig, bundle: KnowledgeBundle, partyIds: Set<string>, party?: CharacterConfig[]): Archetype[] {
   const cons = c.constellation ?? defaultConstellation(c.rarity);
   const allowFavOrElemN = canUseFavoniusOrElementNormal(c, party);
-  const list = (bundle[c.id]?.archetypes ?? []).filter(
+  const hasSac = isSacrificialWeapon(c.weaponId);
+  const baseList = (bundle[c.id]?.archetypes ?? []).filter(
     a => (a.withCharacters ?? []).every(id => partyIds.has(id))
       && cons >= (a.constellation?.min ?? 0) && cons <= (a.constellation?.max ?? 6)
-      && (!a.requiresFavonius || allowFavOrElemN),
+      && (!a.requiresFavonius || allowFavOrElemN)
+      && (!a.requiresSacrificial || hasSac),
   );
+  // when フィルタを適用し、0 件になった場合は安全弁として when を外した baseList へフォールバックする
+  const whenFiltered = baseList.filter(a => !a.when || matchesWhen(c, a.when, party));
+  const list = whenFiltered.length > 0 ? whenFiltered : baseList;
   // 他に専任アタッカー（roles が attacker のみ）が編成にいる場合、兼任キャラの attacker 型は後回しにする
   const hasDedicatedAttacker = party?.some(p => p.id !== c.id && p.roles?.length === 1 && p.roles[0] === 'attacker');
   const isHybrid = (c.roles?.length ?? 0) > 1 && c.roles?.some(r => r !== 'attacker');
@@ -220,6 +249,18 @@ function variantsOf(characters: CharacterConfig[], members: CharacterConfig[], c
     }
     return parts.map(x => ({ c: p.c, a: p.a, slot: x.slot, use: x.use }));
   });
+  // 龍殺しの英傑譚（TTDS）装備の非アタッカーは、最終出場 slot を他サポーターより後ろ（アタッカー fill 直前）へ寄せる
+  const ttdsIds = new Set(picked.filter(p => p.a.role !== 'attacker' && isTtdsWeapon(p.c.weaponId)).map(p => p.c.id));
+  if (ttdsIds.size > 0) {
+    const nonTtdsSupSlots = setups.filter(s => s.a.role !== 'attacker' && !ttdsIds.has(s.c.id)).map(s => s.slot);
+    const maxSup = nonTtdsSupSlots.length > 0 ? Math.max(...nonTtdsSupSlots) : 0;
+    const ttdsSlot = maxSup >= 39 ? maxSup + 1 : Math.max(30, maxSup + 1);
+    for (const cid of ttdsIds) {
+      let lastIdx = -1;
+      for (let i = 0; i < setups.length; i++) if (setups[i].c.id === cid) lastIdx = i;
+      if (lastIdx >= 0 && setups[lastIdx].slot < ttdsSlot) setups[lastIdx].slot = ttdsSlot;
+    }
+  }
   const slots = [...new Set(setups.map(p => p.slot))].sort((x, y) => x - y);
   const orders = product(slots.map(s => permutations(setups.filter(p => p.slot === s)))).map(groups => groups.flat());
   for (const order of orders) {

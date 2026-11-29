@@ -51,6 +51,9 @@
     3,
     4
    ],
+   "when": {
+    "noOtherAttacker": true
+   },
    "evidence": "Phase 3-2精鋭辞書＋KQM新集計: 感電/開花ドライバー形"
   }
  ]

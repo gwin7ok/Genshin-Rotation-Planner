@@ -14,14 +14,17 @@
    "evidence": "Phase 3-1精鋭辞書＋王道プローブ42.0k（粒子供給＋バフ）"
   },
   {
-   "name": "E→Q（短縮バフ）",
+   "name": "E→Q（2凸以上・烏羽直出し）",
    "role": "supporter",
    "slot": 30,
    "use": [
     "e",
     "q"
    ],
-   "evidence": "Phase 3-1精鋭辞書: 2凸以上や時間短縮用のE→Q形"
+   "constellation": {
+    "min": 2
+   },
+   "evidence": "Phase 3-1精鋭辞書: 2凸以上（烏羽直出し）や時間短縮用のE→Q形"
   },
   {
    "name": "E→CA のあと、もう一度 Q",

@@ -43,6 +43,9 @@
     4,
     5
    ],
+   "when": {
+    "noOtherAttacker": true
+   },
    "evidence": "Phase 3-2精鋭辞書＋KQM新集計: EQ連続重撃メイン形"
   },
   {

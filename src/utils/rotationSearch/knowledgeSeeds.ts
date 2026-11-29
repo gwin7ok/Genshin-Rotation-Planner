@@ -7,6 +7,11 @@ import type { CharacterConfig, Stint } from '../../types/genshin';
 import type { Archetype, ArchetypeCondition, KnowledgeBundle, KnowledgeElement } from '../../masterdata/knowledge/types';
 import { stintOf, type SearchRole } from './candidates';
 import { defaultConstellation } from '../../models/CharacterModel';
+import { sacrificialIcdSeconds } from '../gcsim/sacrificialSeed';
+import skillHitFrameData from '../../data/skill_hit_frames.json';
+
+const SKILL_HIT_ENTRIES = skillHitFrameData.entries as Record<string, { hits?: number[] }>;
+const hasSkillHitFrames = (actionId: string): boolean => (SKILL_HIT_ENTRIES[actionId]?.hits?.length ?? 0) > 0;
 
 export interface KnowledgeSeed {
   stints: Stint[];
@@ -153,13 +158,50 @@ export function applicableArchetypes(c: CharacterConfig, bundle: KnowledgeBundle
   // when フィルタを適用し、0 件になった場合は安全弁として when を外した baseList へフォールバックする
   const whenFiltered = baseList.filter(a => !a.when || matchesWhen(c, a.when, party));
   const list = whenFiltered.length > 0 ? whenFiltered : baseList;
+  const withSac = [...list, ...synthesizeSacrificialArchetypes(c, list)];
   // 他に専任アタッカー（roles が attacker のみ）が編成にいる場合、兼任キャラの attacker 型は後回しにする
   const hasDedicatedAttacker = party?.some(p => p.id !== c.id && p.roles?.length === 1 && p.roles[0] === 'attacker');
   const isHybrid = (c.roles?.length ?? 0) > 1 && c.roles?.some(r => r !== 'attacker');
   if (hasDedicatedAttacker && isHybrid) {
-    return [...list.filter(a => a.role !== 'attacker'), ...list.filter(a => a.role === 'attacker')];
+    return [...withSac.filter(a => a.role !== 'attacker'), ...withSac.filter(a => a.role === 'attacker')];
   }
-  return list;
+  return withSac;
+}
+
+/** 祭礼武器を装備し、辞書に明示 requiresSacrificial 型が無いキャラ向けに汎用 2E 型を動的合成する */
+function synthesizeSacrificialArchetypes(c: CharacterConfig, list: Archetype[]): Archetype[] {
+  if (!isSacrificialWeapon(c.weaponId) || list.length === 0 || list.some(a => a.requiresSacrificial)) return [];
+  const base = list.find(a => a.role !== 'attacker') ?? list[0];
+  const eDef = c.availableActions.find(a => a.id === `${c.id}_e` && !a.gcsimUnsupported);
+  const ehDef = c.availableActions.find(a => a.id === `${c.id}_e_hold` && !a.gcsimUnsupported);
+  const canSacE = !!eDef && (eDef.charges ?? 1) === 1 && !eDef.mode?.repress && !eDef.mode?.cooldownAtEnd && hasSkillHitFrames(eDef.id);
+  const canSacEh = !!ehDef && (ehDef.charges ?? 1) === 1 && !ehDef.mode?.repress && !ehDef.mode?.cooldownAtEnd && ehDef.cooldownStart?.from !== 'holdEnd' && hasSkillHitFrames(ehDef.id);
+  const existing = new Set(list.map(a => a.use.join(',')));
+  const out: Archetype[] = [];
+  const pushUse = (label: string, use: string[]) => {
+    if (out.length < 2 && !existing.has(use.join(','))) {
+      existing.add(use.join(','));
+      out.push({ ...base, name: `${base.name}（${label}）`, use, requiresSacrificial: true, evidence: '自動派生（祭礼2E）' });
+    }
+  };
+  const eCount = base.use.filter(s => s === 'e').length;
+  const ehCount = base.use.filter(s => s === 'e_hold').length;
+  const hasQ = base.use.includes('q');
+  if (canSacE && eCount === 1) {
+    if (hasQ) {
+      pushUse('祭礼E→Q→E', ['e', 'q', 'e']);
+      pushUse('祭礼E×2→Q', ['e', 'e', 'q']);
+    } else {
+      pushUse('祭礼E×2', ['e', 'e']);
+    }
+  } else if (canSacEh && ehCount === 1) {
+    if (hasQ) {
+      pushUse('祭礼hE→Q→hE', ['e_hold', 'q', 'e_hold']);
+    } else {
+      pushUse('祭礼hE×2', ['e_hold', 'e_hold']);
+    }
+  }
+  return out;
 }
 
 export function knowledgeSeeds(characters: CharacterConfig[], bundle: KnowledgeBundle, maxSeeds: number = DEFAULT_MAX_SEEDS): KnowledgeSeed[] {
@@ -170,7 +212,8 @@ export function knowledgeSeeds(characters: CharacterConfig[], bundle: KnowledgeB
   const members = characters.filter(c => applicable(c).length > 0);
   if (members.length === 0) return [];
   const options = members.map(applicable);
-  const perCombo = combosOf(options, maxSeeds).map(combo => variantsOf(characters, members, combo as Archetype[]));
+  const sacPriority = members.map(c => isSacrificialWeapon(c.weaponId) && sacrificialIcdSeconds(c.weaponRefinementRank ?? 5) < 25);
+  const perCombo = combosOf(options, maxSeeds, sacPriority).map(combo => variantsOf(characters, members, combo as Archetype[]));
   // 組み合わせごとの形（並べ方・繰り返し・先頭の違い）を、組み合わせを交互にして並べる（探索の 1 次の枠は、先頭の一部だけ。全部の組み合わせの代表が、先に入るようにする）
   const out = new Map<string, KnowledgeSeed>();
   for (let round = 0; out.size < maxSeeds; round++) {
@@ -194,10 +237,12 @@ const isKqm = (a: Archetype): boolean => a.evidence.startsWith('KQM');
  * 基準は 2 つ: 全員が先頭の形（手作り・測定済みの形が先頭）と、全員が KQM 由来の形（なければ先頭）。先頭の形が外れても、もう一方が出発点に入る。
  * 続けて、それぞれの基準から 1 人だけ別の運用型にした組み合わせを全部（どの運用型も、必ず 1 回は入る）。残りは、全組み合わせから等間隔に取る（上限 maxCombos = 出発点の上限）。
  */
-function combosOf(options: Archetype[][], maxCombos: number): Archetype[][] {
+function combosOf(options: Archetype[][], maxCombos: number, sacPriority: boolean[] = []): Archetype[][] {
   const bases: Archetype[][] = [options.map(o => o[0])];
+  const sacBase = options.map((o, i) => (sacPriority[i] ? o.find(a => a.requiresSacrificial) : undefined) ?? o[0]);
+  if (sacBase.some((a, i) => a !== bases[0][i])) bases.push(sacBase);
   const kqmBase = options.map(o => o.find(isKqm) ?? o[0]);
-  if (kqmBase.some((a, i) => a !== bases[0][i])) bases.push(kqmBase);
+  if (kqmBase.some((a, i) => a !== bases[0][i]) && !bases.some(b => kqmBase.every((a, i) => a === b[i]))) bases.push(kqmBase);
   const list: Archetype[][] = [...bases];
   const seenKey = (c: Archetype[]) => c.map(a => a.name).join('|');
   const seenOfat = new Set(list.map(seenKey));

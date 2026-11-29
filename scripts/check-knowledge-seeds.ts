@@ -126,5 +126,34 @@ assert.equal(ks.applicableArchetypes(bennett, whenBundle, new Set([bennett.id, m
 assert.equal(ks.applicableArchetypes(xiangling, whenBundle, new Set([xiangling.id, hutao.id]), [xiangling, hutao]).some((a: any) => a.role === 'attacker'), false, '専任アタッカー(胡桃)ありでは noOtherAttacker が除外される');
 assert.equal(ks.applicableArchetypes(xiangling, whenBundle, new Set([xiangling.id, bennett.id]), [xiangling, bennett]).some((a: any) => a.role === 'attacker'), true, '専任アタッカーなしでは noOtherAttacker が維持される');
 
+// 5. 祭礼武器（明示辞書・sacBase・汎用自動派生・低精錬R1抑制・ヒットフレーム無し除外）
+const citlali = mk('シトラリ');
+const kazuha = mk('楓原万葉');
+const xingqiuSac = mk('行秋');
+const kokomi = mk('珊瑚宮心海');
+const sara = mk('九条裟羅');
+assert.equal(ks.applicableArchetypes({ ...citlali, weaponId: '14302' }, fullBundle, new Set([citlali.id]), [citlali]).some((a: any) => a.requiresSacrificial), false, 'シトラリ龍殺しでは祭礼2Eが出ない');
+assert.equal(ks.applicableArchetypes({ ...citlali, weaponId: '14403' }, fullBundle, new Set([citlali.id]), [citlali]).some((a: any) => a.requiresSacrificial), true, 'シトラリ祭礼では祭礼2Eが出る');
+assert.equal(ks.applicableArchetypes({ ...kazuha, weaponId: '11407' }, fullBundle, new Set([kazuha.id]), [kazuha]).some((a: any) => a.requiresSacrificial), false, '万葉鉄蜂では祭礼2連落下が出ない');
+assert.equal(ks.applicableArchetypes({ ...kazuha, weaponId: '11403' }, fullBundle, new Set([kazuha.id]), [kazuha]).some((a: any) => a.requiresSacrificial), true, '万葉祭礼では祭礼2連落下が出る');
+assert.equal(ks.applicableArchetypes({ ...xingqiuSac, weaponId: '11401' }, fullBundle, new Set([xingqiuSac.id]), [xingqiuSac]).some((a: any) => a.requiresSacrificial), false, '行秋西風では祭礼2Eが出ない');
+assert.equal(ks.applicableArchetypes({ ...xingqiuSac, weaponId: '11403' }, fullBundle, new Set([xingqiuSac.id]), [xingqiuSac]).some((a: any) => a.requiresSacrificial), true, '行秋祭礼では祭礼2Eが出る');
+
+// 汎用自動派生（明示 requiresSacrificial なしでも祭礼装備で E→Q→E 等を合成、九条裟羅は hf=[] のため除外）
+const yelanSacArch = ks.applicableArchetypes({ ...yelan, weaponId: '15403' }, fullBundle, new Set([yelan.id]), [yelan]);
+assert.equal(yelanSacArch.some((a: any) => a.requiresSacrificial && a.use.filter((u: string) => u === 'e').length === 2), true, '夜蘭祭礼で汎用祭礼2Eが自動派生する');
+const kokomiSacArch = ks.applicableArchetypes({ ...kokomi, weaponId: '14403' }, fullBundle, new Set([kokomi.id]), [kokomi]);
+assert.equal(kokomiSacArch.some((a: any) => a.requiresSacrificial && a.use.filter((u: string) => u === 'e').length === 2), true, '心海祭礼で汎用祭礼2Eが自動派生する');
+const saraSacArch = ks.applicableArchetypes({ ...sara, weaponId: '15403' }, fullBundle, new Set([sara.id]), [sara]);
+assert.equal(saraSacArch.some((a: any) => a.requiresSacrificial), false, '九条裟羅は E ヒットフレーム無しの為、祭礼2Eを派生しない');
+
+// sacBase: R5 では先頭3件以内に祭礼2Eシードが入り、R1 では先頭昇格しない
+const sacPartyR5 = [hutao, { ...citlali, weaponId: '14403', weaponRefinementRank: 5 }];
+const seedsR5 = ks.knowledgeSeeds(sacPartyR5, fullBundle, 30);
+assert.ok(seedsR5.slice(0, 3).some((s: any) => s.stints.some((st: any) => st.characterId === citlali.id && st.actions.filter((a: any) => a.actionTypeId === `${citlali.id}_e`).length === 2)), 'R5祭礼は sacBase により先頭シードへ入る');
+const sacPartyR1 = [hutao, { ...citlali, weaponId: '14403', weaponRefinementRank: 1 }];
+const seedsR1 = ks.knowledgeSeeds(sacPartyR1, fullBundle, 30);
+assert.equal(seedsR1[1]?.stints.some((st: any) => st.characterId === citlali.id && st.actions.filter((a: any) => a.actionTypeId === `${citlali.id}_e`).length === 2), false, 'R1祭礼は sacBase 最優先昇格を行わない');
+
 console.log('OK: 続きの出場を含む出発点の組み立て');
 await server.close();

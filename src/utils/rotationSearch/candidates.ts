@@ -9,7 +9,7 @@
  */
 import { macrosOf } from '../../masterdata/sequenceRules';
 import type { KnowledgeBundle } from '../../masterdata/knowledge/types';
-import { applicableArchetypes, canSupporterUseFreeNormal, canSupporterUseNormal, canSupporterUseTriggerNormal, canUseFavoniusOrElementNormal, isFavoniusWeapon } from './knowledgeSeeds';
+import { applicableArchetypes, canSupporterUseFreeNormal, canSupporterUseNormal, canSupporterUseTriggerNormal, canUseFavoniusOrElementNormal, isFavoniusWeapon, isSacrificialWeapon } from './knowledgeSeeds';
 import { HOLD_FRAMES_ACTIONS } from '../gcsim/actionMapping';
 import { CHARGE_REQUIRES_ATTACK } from '../gcsim/chargeRules';
 import type { ActionFrames, CancelTarget, CharacterActionInstance, CharacterConfig, CharacterRole, Stint } from '../../types/genshin';
@@ -123,6 +123,9 @@ function useOptions(c: CharacterConfig, role: SearchRole): Use[] {
     }
     if (defOf(c, 'e_recast')) esOptions.push(['e', 'e_recast']);
   }
+  const hasSac = isSacrificialWeapon(c.weaponId);
+  const sacNormalE = hasSac && !!eDef && (eDef.charges ?? 1) === 1 && !eDef.mode?.repress && !eDef.mode?.cooldownAtEnd;
+  if (sacNormalE && !esOptions.some(o => o.join() === 'e,e')) esOptions.push(['e', 'e']);
   // マスターデータの「ひとまとまりの並び」（sequenceRules）。E・長押し・再発動だけの部分は E の使い方に、末尾の Q は Q を使うかどうかに入れる
   for (const m of macrosOf(c.id)) {
     const body = m[m.length - 1] === 'q' ? m.slice(0, -1) : m;
@@ -134,7 +137,7 @@ function useOptions(c: CharacterConfig, role: SearchRole): Use[] {
     // Q は、使う・使わないの両方を試す（手で組んだ例: 八重神子・オデットは Q を使わない方が速い。決定 A）。
     // アタッカー以外は、E・Q とも外す（何もしない）のは、場に出さないのと同じなので作らない
     if (role === 'supporter') {
-      if (hasQ && es.length <= 1) out.push({ es, q: true });
+      if (hasQ && (es.length <= 1 || (sacNormalE && es.length === 2))) out.push({ es, q: true });
     } else if (hasQ) {
       out.push({ es, q: true });
     }

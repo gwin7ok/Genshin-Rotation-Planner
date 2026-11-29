@@ -147,6 +147,17 @@ const fallbackPicked = search.selectWithDiversity([cA1, cA1Clone, cA2, cA3], {
 assert.equal(fallbackPicked.length, 4, '別出場順が足りない場合は Pass 2 で limit 件まで補充される');
 assert.equal(fallbackPicked[0].id, 'a1', 'フォールバック時も 1 位は変わらない');
 
+// useOptions 祭礼サポーター: 祭礼装備時は E×2+Q が生成され、非祭礼時は抑止される
+const cit = master.find(c => c.name === 'シトラリ');
+assert.ok(cit, 'シトラリがマスターにある');
+const sacCit = { ...structuredClone(cit), ...cs.defaultEquipmentFor(cit.id, { weapons, artifacts }), weaponId: '14403', customStats: cs.defaultCustomStatsFor(cit.id) };
+const nonSacCit = { ...structuredClone(cit), ...cs.defaultEquipmentFor(cit.id, { weapons, artifacts }), weaponId: '14302', customStats: cs.defaultCustomStatsFor(cit.id) };
+const sacCands = cand.generateCandidates([party[0], sacCit], { [party[0].id]: ['attacker'], [cit.id]: ['supporter'] }, { maxCandidates: 5000, switchDelay: 0.5 });
+const nonSacCands = cand.generateCandidates([party[0], nonSacCit], { [party[0].id]: ['attacker'], [cit.id]: ['supporter'] }, { maxCandidates: 5000, switchDelay: 0.5 });
+const hasE2Q = (list: any[]) => list.some(c => c.stints.some((s: any) => s.characterId === cit.id && s.actions.filter((a: any) => a.actionTypeId === `${cit.id}_e`).length === 2 && s.actions.some((a: any) => a.actionTypeId === `${cit.id}_q`)));
+assert.equal(hasE2Q(sacCands), true, '祭礼サポーターは E×2+Q 候補を生成できる');
+assert.equal(hasE2Q(nonSacCands), false, '非祭礼サポーターは E×2+Q 候補を生成しない');
+
 console.log(`OK: 割り当て ${assignments.length} 通り・候補 ${a.length} 個・評価を通った ${r.scored.length}/${a.length} 個・プリセット/途中採用/多様性枠OK`);
 await server.close();
 process.exit(0);

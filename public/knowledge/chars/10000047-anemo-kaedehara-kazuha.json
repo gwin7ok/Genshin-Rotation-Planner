@@ -62,6 +62,20 @@
     "hp"
    ],
    "evidence": "Phase 3-1精鋭辞書＋KQM新集計(36件/5.1%): 爆発温存・短縮形"
+  },
+  {
+   "name": "E→落下→Q→E→落下（祭礼2連落下）",
+   "role": "supporter",
+   "slot": 10,
+   "use": [
+    "e",
+    "hp",
+    "q",
+    "e",
+    "hp"
+   ],
+   "requiresSacrificial": true,
+   "evidence": "Phase 6-5 祭礼連動: 祭礼の剣CTリセットによる2連落下集敵・粒子供給形"
   }
  ]
 }

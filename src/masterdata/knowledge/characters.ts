@@ -57,6 +57,7 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
       { name: 'E→Q', role: 'supporter', slot: 10, use: ['e', 'q'], evidence: 'Phase 3-1精鋭辞書＋KQM新集計: 氷付着＋絵巻バフ基本形' },
       { name: 'E→Q→N', role: 'supporter', slot: 20, use: ['e', 'q', 'n'], evidence: 'Phase 3-1精鋭辞書＋KQM新集計: 西風/通常1挟み形' },
       { name: 'E だけ', role: 'supporter', slot: 20, use: ['e'], evidence: 'Phase 3-1精鋭辞書: 爆発温存・短時間氷付着形' },
+      { name: 'E→Q→E（祭礼2連スキル）', role: 'supporter', slot: 10, use: ['e', 'q', 'e'], requiresSacrificial: true, evidence: 'Phase 6-5 祭礼連動: 祭礼の断片CTリセットによる2連スキル粒子供給形' },
     ],
   },
   {
@@ -152,6 +153,7 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
       { name: 'E→落下→Q のあと、もう一度 E→落下', role: 'supporter', slot: 10, use: ['e', 'hp', 'q'], then: [{ slot: 30, use: ['e', 'hp'] }], evidence: 'Phase 3-1精鋭辞書＋KQM新集計(154件/21.7%, 最多): 2回出場翠緑更新' },
       { name: 'E→落下 のあと、もう一度 E→落下→Q', role: 'supporter', slot: 10, use: ['e', 'hp'], then: [{ slot: 30, use: ['e', 'hp', 'q'] }], evidence: 'Phase 3-1精鋭辞書＋KQM新集計(39件/5.5%): 先置き拡散→再爆発' },
       { name: 'E→落下（翠緑更新）', role: 'supporter', slot: 20, use: ['e', 'hp'], evidence: 'Phase 3-1精鋭辞書＋KQM新集計(36件/5.1%): 爆発温存・短縮形' },
+      { name: 'E→落下→Q→E→落下（祭礼2連落下）', role: 'supporter', slot: 10, use: ['e', 'hp', 'q', 'e', 'hp'], requiresSacrificial: true, evidence: 'Phase 6-5 祭礼連動: 祭礼の剣CTリセットによる2連落下集敵・粒子供給形' },
     ],
   },
   {

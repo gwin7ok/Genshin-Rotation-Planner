@@ -31,6 +31,18 @@
     "e"
    ],
    "evidence": "Phase 3-1精鋭辞書: 爆発温存・短時間氷付着形"
+  },
+  {
+   "name": "E→Q→E（祭礼2連スキル）",
+   "role": "supporter",
+   "slot": 10,
+   "use": [
+    "e",
+    "q",
+    "e"
+   ],
+   "requiresSacrificial": true,
+   "evidence": "Phase 6-5 祭礼連動: 祭礼の断片CTリセットによる2連スキル粒子供給形"
   }
  ]
 }

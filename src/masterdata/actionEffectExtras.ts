@@ -127,4 +127,9 @@ export const ACTION_EFFECT_EXTRAS: Record<string, ActionEffectExtra[]> = {
   '10000081-dendro_q': [
     { key: 'kaveh-q-dmg-bonus', label: 'ダメージアップ（退場で終了）' },
   ],
+  // ヴォジャニーツァのスキル（流れる朝のレチタティーヴォ）: スキル・春を呼ぶ角笛の命中で敵へ付く氷・水元素耐性ダウン（各6秒。命中のたびに更新）
+  '10000140-hydro_e': [
+    { key: 'vodyanitsa-skill-cryo', label: '氷元素耐性ダウン（敵）', mode: 'chain' },
+    { key: 'vodyanitsa-skill-hydro', label: '水元素耐性ダウン（敵）', mode: 'chain' },
+  ],
 };

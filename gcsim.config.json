@@ -1,9 +1,9 @@
 {
   "$comment": "このアプリのデータ（辞書・マスター・対応表）と、公開サイトの gcsim（WebAssembly 版）が依存する gcsim のバージョン。gcsim のバージョンを上げるときは docs/gcsim-サーバー更新手順.md に従い、この設定を先に更新する。",
   "repo": "genshinsim/gcsim",
-  "version": "v2.50.0",
-  "commit": "b107b5dc5cb88977bed5270e5d83e64934730d4d",
-  "releasedAt": "2026-11-10",
+  "version": "v2.51.0",
+  "commit": "346047506e6499fcf4971c62d6428d54a6e22192",
+  "releasedAt": "2026-12-14",
   "license": "AGPL-3.0-or-later（v2.47.3 以降。v2.47.2 までは MIT）",
   "sourceMirror": {
     "url": "https://github.com/gwin7ok/gcsim",

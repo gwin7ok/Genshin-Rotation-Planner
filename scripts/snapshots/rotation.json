@@ -13466,28 +13466,28 @@
    {
     "char": "ヴォジャニーツァ",
     "start": 0,
-    "end": 31.55,
+    "end": 31.167,
     "actions": [
      [
       "E",
       0.5,
-      0.95
+      0.567
      ],
      [
       "w",
-      1.55,
+      1.167,
       30
      ]
     ]
    },
    {
     "char": "ベネット",
-    "start": 31.55,
-    "end": 32.983,
+    "start": 31.167,
+    "end": 32.6,
     "actions": [
      [
       "tE",
-      32.05,
+      31.667,
       0.833
      ]
     ]
@@ -13511,14 +13511,15 @@
    [
     "ベネット",
     "skill",
-    32.283,
-    37.283
+    31.9,
+    36.9
    ]
   ],
   "issues": [],
-  "gcsim": "\nactive bennett;\n\nlet i = 1;\nwhile i <= 2 {\n  print(\"loop \", i);\n  wait(30);\n  bennett skill;\n  delay(6);\n  i = i + 1;\n}\n",
+  "gcsim": "\nactive vodyanitsa;\n\nlet i = 1;\nwhile i <= 2 {\n  print(\"loop \", i);\n  if i > 1 {\n    vodyanitsa swap;\n  }\n  wait(29);\n  if i < 2 {\n    wait(1);\n  }\n  vodyanitsa skill;\n  delay(6);\n  wait(1800);\n  bennett swap;\n  wait(29);\n  bennett skill;\n  delay(6);\n  i = i + 1;\n}\n",
   "gcsimMessages": [
-   "ヴォジャニーツァ: gcsim のキーがありません（gcsim 未対応のキャラ、またはカスタムキャラ）",
+   "ヴォジャニーツァ: 武器が未設定です（武器なしで計算されます）",
+   "ヴォジャニーツァ: 聖遺物セットが未設定です（聖遺物なしで計算されます）",
    "ベネット: 武器が未設定です（武器なしで計算されます）",
    "ベネット: 聖遺物セットが未設定です（聖遺物なしで計算されます）"
   ]

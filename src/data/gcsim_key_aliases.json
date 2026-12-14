@@ -1,6 +1,6 @@
 {
   "$comment": "gcsim のキーの別名の組（同じキャラ・武器・聖遺物を指す名前）。scripts/build-key-aliases.ts が、gcsim の pkg/shortcut から作る。",
-  "gcsimCommit": "b107b5dc5cb88977bed5270e5d83e64934730d4d",
+  "gcsimCommit": "346047506e6499fcf4971c62d6428d54a6e22192",
   "characters": [
     ["alhaitham","haitham"],
     ["amy","fischl","fish"],
@@ -42,6 +42,7 @@
     ["ning","ningguang"],
     ["olorun","ororon"],
     ["rosa","rosaria"],
+    ["vody","vodyanitsa"],
     ["wrio","wriothesley"],
     ["xiangling","xl"],
     ["xilo","xilonen"],
@@ -94,6 +95,7 @@
     ["dialogues","dialoguesofthedesertsages"],
     ["dockhand","thedockhandsassistant"],
     ["donut","everlastingmoonglow","moonglow"],
+    ["edict","starsealed","starsealededict"],
     ["elegy","elegyfortheend"],
     ["engulfing","engulfinglightning"],
     ["eternalflow","tomeoftheeternalflow"],
@@ -128,6 +130,7 @@
     ["heartstrings","silvershower","silvershowerheartstrings"],
     ["heretics","hereticsmoltenblade","hmb"],
     ["homa","staffofhoma"],
+    ["hymnofthemaelstrom","maelstrom"],
     ["ibis","ibispiercer"],
     ["isshin","kagotsurubeisshin"],
     ["jadecutter","pjc","primordialjadecutter"],

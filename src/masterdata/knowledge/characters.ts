@@ -1172,8 +1172,8 @@ export const KNOWLEDGE: CharacterKnowledge[] = [
   {
     characterId: '10000140-hydro', // ヴォジャニーツァ
     archetypes: [
-      { name: 'E', role: 'supporter', slot: 10, use: ['e'], evidence: 'Wiki 本文の運用の記述から解釈（gcsim 未対応のため、探索の比較なし）: スキルだけで、回復・中断耐性・耐性デバフ・加算バフが出る' },
-      { name: 'E・Q', role: 'supporter', slot: 10, use: ['e', 'q'], evidence: 'Wiki 本文の運用の記述から解釈（gcsim 未対応のため、探索の比較なし）: 同上（爆発も使う形）' },
+      { name: 'E', role: 'supporter', slot: 10, use: ['e'], evidence: 'Wiki 本文の運用の記述から解釈（gcsim v2.51.0 で正式対応。探索での比較は未実施）: スキルだけで、回復・中断耐性・耐性デバフ・加算バフが出る' },
+      { name: 'E・Q', role: 'supporter', slot: 10, use: ['e', 'q'], evidence: 'Wiki 本文の運用の記述から解釈（gcsim v2.51.0 で正式対応。探索での比較は未実施）: 同上（爆発も使う形）' },
     ],
   },
   {

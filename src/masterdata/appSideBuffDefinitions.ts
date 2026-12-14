@@ -6,7 +6,7 @@
  *   - 時間つき（duration あり）: 出場キャラのトラックの発動バフのボタン（時間・CT つき）
  *   - 時間指定なし（duration なし）: 「時間指定のない効果」の行のチップ（全体 / 自分だけは、説明文の自動判定と buffScopeOverrides.ts）
  * gcsim が実装して `source.gcsimKey` が付いたキャラは、この表を使わない（辞書から作る）。表の行は、そのとき消す。
- * 層数・消費で変わる効果（リンネア C1・ヴォジャニーツァ C4 など）は、最大層で固定した扱い（ユーザー決定）
+ * 層数・消費で変わる効果（リンネア C1 など）は、最大層で固定した扱い（ユーザー決定）
  */
 export interface AppSideConstellationEffect {
   /** 命ノ星座の段階（1〜6） */
@@ -46,13 +46,6 @@ export const APP_SIDE_CONSTELLATION_EFFECTS: Record<string, AppSideConstellation
     { level: 2, duration: 8, note: '月籠の共鳴の後 8 秒、水・岩キャラの会心ダメージ +40%' },
     { level: 4, duration: 5, note: '月籠の共鳴の後 5 秒、リンネアとフィールド上のキャラの防御力 +25%' },
     { level: 6, note: '月兆・満照: 月結晶反応ダメージ +25%（文献調査の強化は凸 1 の効果）' },
-  ],
-  // ヴォジャニーツァ
-  '10000140-hydro': [
-    { level: 1, duration: 5, note: '悠久の歌の回復後 5 秒、チーム全員の攻撃力 +HP 上限の 0.8%' },
-    { level: 2, duration: 5, note: '角笛の攻撃後 5 秒、黒と白のデュエット（水・氷の会心ダメージ +50%）。悠久の歌 +9 秒は延長の一覧で反映済み' },
-    { level: 4, duration: 6, note: 'HP 40% 以上の味方の回復時、HP 上限 +20%（6 秒。最大 3 層。最大層で固定）' },
-    { level: 6, note: '悠久の歌の間、チーム全員の水・氷ダメージ +60%・星拡散ダメージ +25%' },
   ],
   // ヴェスナ
   '10000143-anemo': [

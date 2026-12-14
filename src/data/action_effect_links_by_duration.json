@@ -1,6 +1,6 @@
 {
- "gcsimCommit": "b107b5dc5cb88977bed5270e5d83e64934730d4d",
- "generatedAt": "2026-11-12T06:40:31.705Z",
+ "gcsimCommit": "346047506e6499fcf4971c62d6428d54a6e22192",
+ "generatedAt": "2026-12-14T11:10:25.825Z",
  "entries": {
   "10000002-cryo_e": {
    "char": "神里綾華",
@@ -59,6 +59,33 @@
      "key": "damage:Palm Vortex Max Cutting (Hold)",
      "mode": "expiry",
      "seconds": 1
+    }
+   ]
+  },
+  "10000005-anemo_e_hold1": {
+   "char": "空(風)",
+   "type": "skill_hold",
+   "candidates": []
+  },
+  "10000005-anemo_e_hold2": {
+   "char": "空(風)",
+   "type": "skill_hold",
+   "candidates": []
+  },
+  "10000005-anemo_e_hold3": {
+   "char": "空(風)",
+   "type": "skill_hold",
+   "candidates": []
+  },
+  "10000005-anemo_e_hold5": {
+   "char": "空(風)",
+   "type": "skill_hold",
+   "candidates": [
+    {
+     "source": "damage",
+     "key": "damage:Palm Vortex Max Cutting (Hold)",
+     "mode": "expiry",
+     "seconds": 0.75
     }
    ]
   },
@@ -341,6 +368,33 @@
      "key": "damage:Palm Vortex Max Cutting (Hold)",
      "mode": "expiry",
      "seconds": 1
+    }
+   ]
+  },
+  "10000007-anemo_e_hold1": {
+   "char": "蛍(風)",
+   "type": "skill_hold",
+   "candidates": []
+  },
+  "10000007-anemo_e_hold2": {
+   "char": "蛍(風)",
+   "type": "skill_hold",
+   "candidates": []
+  },
+  "10000007-anemo_e_hold3": {
+   "char": "蛍(風)",
+   "type": "skill_hold",
+   "candidates": []
+  },
+  "10000007-anemo_e_hold5": {
+   "char": "蛍(風)",
+   "type": "skill_hold",
+   "candidates": [
+    {
+     "source": "damage",
+     "key": "damage:Palm Vortex Max Cutting (Hold)",
+     "mode": "expiry",
+     "seconds": 0.75
     }
    ]
   },
@@ -2564,6 +2618,11 @@
      "seconds": 0.6
     }
    ]
+  },
+  "10000140-hydro_q": {
+   "char": "ヴォジャニーツァ",
+   "type": "burst",
+   "candidates": []
   }
  }
 }

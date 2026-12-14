@@ -252,8 +252,6 @@ export const DEF_DECISIONS: Record<string, Decision> = {
   '10000129-cryo_q': { reason: 'not-in-gcsim', note: 'ローエンの爆発: gcsim（v2.47.6）にキャラ自体が未実装（マスターに gcsim のキーが無い）。gcsim が対応したら、マスターと対応表を再生成して扱いを決める（gcsim の更新待ち）' },
   '10000130-geo_e': { reason: 'not-in-gcsim', note: 'リンネアのスキル: gcsim（v2.47.6）にキャラ自体が未実装（マスターに gcsim のキーが無い）。gcsim が対応したら、マスターと対応表を再生成して扱いを決める（gcsim の更新待ち）' },
   '10000130-geo_q': { reason: 'not-in-gcsim', note: 'リンネアの爆発: gcsim（v2.47.6）にキャラ自体が未実装（マスターに gcsim のキーが無い）。gcsim が対応したら、マスターと対応表を再生成して扱いを決める（gcsim の更新待ち）' },
-  '10000140-hydro_e': { reason: 'not-in-gcsim', note: 'ヴォジャニーツァのスキル: gcsim（v2.47.6）にキャラ自体が未実装（マスターに gcsim のキーが無い）。gcsim が対応したら、マスターと対応表を再生成して扱いを決める（gcsim の更新待ち）' },
-  '10000140-hydro_q': { reason: 'not-in-gcsim', note: 'ヴォジャニーツァの爆発: gcsim（v2.47.6）にキャラ自体が未実装（マスターに gcsim のキーが無い）。gcsim が対応したら、マスターと対応表を再生成して扱いを決める（gcsim の更新待ち）' },
   '10000143-anemo_e': { reason: 'not-in-gcsim', note: 'ヴェスナのスキル: gcsim（v2.47.6）にキャラ自体が未実装（マスターに gcsim のキーが無い）。gcsim が対応したら、マスターと対応表を再生成して扱いを決める（gcsim の更新待ち）' },
   '10000136-electro_e': { reason: 'not-in-gcsim', note: 'ミティヤのスキル: gcsim（v2.50.0）にキャラ自体が未実装（マスターに gcsim のキーが無い）。gcsim が対応したら、マスターと対応表を再生成して扱いを決める（gcsim の更新待ち）' },
   '10000136-electro_q': { reason: 'not-in-gcsim', note: 'ミティヤの爆発: gcsim（v2.50.0）にキャラ自体が未実装（マスターに gcsim のキーが無い）。gcsim が対応したら、マスターと対応表を再生成して扱いを決める（gcsim の更新待ち）' },

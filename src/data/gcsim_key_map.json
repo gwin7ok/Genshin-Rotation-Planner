@@ -1,6 +1,6 @@
 {
   "characters": {
-    "gcsimCommit": "b107b5dc5cb88977bed5270e5d83e64934730d4d",
+    "gcsimCommit": "346047506e6499fcf4971c62d6428d54a6e22192",
     "records": [
       {
         "id": "10000121-hydro",
@@ -682,6 +682,13 @@
         "source": "dm.json"
       },
       {
+        "id": "10000140-hydro",
+        "genshinId": 10000140,
+        "name": "ヴォジャニーツァ",
+        "gcsimKey": "vodyanitsa",
+        "source": "dm.json"
+      },
+      {
         "id": "10000075-anemo",
         "genshinId": 10000075,
         "name": "放浪者",
@@ -927,16 +934,12 @@
       {
         "id": "10000143-anemo",
         "name": "ヴェスナ"
-      },
-      {
-        "id": "10000140-hydro",
-        "name": "ヴォジャニーツァ"
       }
     ],
     "gcsimOnly": []
   },
   "weapons": {
-    "gcsimCommit": "b107b5dc5cb88977bed5270e5d83e64934730d4d",
+    "gcsimCommit": "346047506e6499fcf4971c62d6428d54a6e22192",
     "records": [
       {
         "id": "15502",
@@ -1219,6 +1222,13 @@
         "source": "dm.json"
       },
       {
+        "id": "14524",
+        "genshinId": 14524,
+        "name": "旋流の讃美歌",
+        "gcsimKey": "hymnofthemaelstrom",
+        "source": "dm.json"
+      },
+      {
         "id": "13509",
         "genshinId": 13509,
         "name": "草薙の稲光",
@@ -1356,6 +1366,13 @@
         "genshinId": 11505,
         "name": "磐岩結緑",
         "gcsimKey": "primordialjadecutter",
+        "source": "dm.json"
+      },
+      {
+        "id": "14525",
+        "genshinId": 14525,
+        "name": "秘星の聖典",
+        "gcsimKey": "starsealededict",
         "source": "dm.json"
       },
       {
@@ -2628,14 +2645,6 @@
     ],
     "genshinOnly": [
       {
-        "id": "14524",
-        "name": "旋流の讃美歌"
-      },
-      {
-        "id": "14525",
-        "name": "秘星の聖典"
-      },
-      {
         "id": "11419",
         "name": "「一心伝」名刀"
       },
@@ -2692,7 +2701,7 @@
     ]
   },
   "artifacts": {
-    "gcsimCommit": "b107b5dc5cb88977bed5270e5d83e64934730d4d",
+    "gcsimCommit": "346047506e6499fcf4971c62d6428d54a6e22192",
     "records": [
       {
         "id": "15031",

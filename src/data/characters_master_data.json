@@ -1109,6 +1109,10 @@
         "description": "風の力を握りしめ、手のひらに真空の渦を集中させ、前方の敵に風元素ダメージを持続的に与える。\nスキル終了時、真空の渦は爆発し、より広範囲で強力な風元素ダメージを与える。\n\n長押し\nダメージと影響範囲が徐々に大きくなる。\n\n元素変化\n真空の渦が継続時間中に水元素/炎元素/氷元素/雷元素に接触すると、接触した元素の属性を獲得し、該当元素の付加ダメージを追加で与える。\n元素変化はスキル継続中に1回のみ発生する。",
         "en": {
           "description": "Grasping the wind's might, you form a vortex of vacuum in your palm, causing continuous Anemo DMG to opponents in front of you.\nThe vacuum vortex explodes when the skill duration ends, causing a greater amount of Anemo DMG over a larger area.\n\nHold\nDMG and AoE will gradually increase.\n\nElemental Absorption\nIf the vortex comes into contact with Hydro/Pyro/Cryo/Electro, it will deal additional elemental DMG of that type.\nElemental Absorption may only occur once per use."
+        },
+        "gcsimEffect": {
+          "keys": [],
+          "status": "nokey"
         }
       },
       {
@@ -1140,6 +1144,10 @@
         "description": "風の力を握りしめ、手のひらに真空の渦を集中させ、前方の敵に風元素ダメージを持続的に与える。\nスキル終了時、真空の渦は爆発し、より広範囲で強力な風元素ダメージを与える。\n\n長押し\nダメージと影響範囲が徐々に大きくなる。\n\n元素変化\n真空の渦が継続時間中に水元素/炎元素/氷元素/雷元素に接触すると、接触した元素の属性を獲得し、該当元素の付加ダメージを追加で与える。\n元素変化はスキル継続中に1回のみ発生する。",
         "en": {
           "description": "Grasping the wind's might, you form a vortex of vacuum in your palm, causing continuous Anemo DMG to opponents in front of you.\nThe vacuum vortex explodes when the skill duration ends, causing a greater amount of Anemo DMG over a larger area.\n\nHold\nDMG and AoE will gradually increase.\n\nElemental Absorption\nIf the vortex comes into contact with Hydro/Pyro/Cryo/Electro, it will deal additional elemental DMG of that type.\nElemental Absorption may only occur once per use."
+        },
+        "gcsimEffect": {
+          "keys": [],
+          "status": "nokey"
         }
       },
       {
@@ -1171,6 +1179,10 @@
         "description": "風の力を握りしめ、手のひらに真空の渦を集中させ、前方の敵に風元素ダメージを持続的に与える。\nスキル終了時、真空の渦は爆発し、より広範囲で強力な風元素ダメージを与える。\n\n長押し\nダメージと影響範囲が徐々に大きくなる。\n\n元素変化\n真空の渦が継続時間中に水元素/炎元素/氷元素/雷元素に接触すると、接触した元素の属性を獲得し、該当元素の付加ダメージを追加で与える。\n元素変化はスキル継続中に1回のみ発生する。",
         "en": {
           "description": "Grasping the wind's might, you form a vortex of vacuum in your palm, causing continuous Anemo DMG to opponents in front of you.\nThe vacuum vortex explodes when the skill duration ends, causing a greater amount of Anemo DMG over a larger area.\n\nHold\nDMG and AoE will gradually increase.\n\nElemental Absorption\nIf the vortex comes into contact with Hydro/Pyro/Cryo/Electro, it will deal additional elemental DMG of that type.\nElemental Absorption may only occur once per use."
+        },
+        "gcsimEffect": {
+          "keys": [],
+          "status": "nokey"
         }
       },
       {
@@ -1202,6 +1214,10 @@
         "description": "風の力を握りしめ、手のひらに真空の渦を集中させ、前方の敵に風元素ダメージを持続的に与える。\nスキル終了時、真空の渦は爆発し、より広範囲で強力な風元素ダメージを与える。\n\n長押し\nダメージと影響範囲が徐々に大きくなる。\n\n元素変化\n真空の渦が継続時間中に水元素/炎元素/氷元素/雷元素に接触すると、接触した元素の属性を獲得し、該当元素の付加ダメージを追加で与える。\n元素変化はスキル継続中に1回のみ発生する。",
         "en": {
           "description": "Grasping the wind's might, you form a vortex of vacuum in your palm, causing continuous Anemo DMG to opponents in front of you.\nThe vacuum vortex explodes when the skill duration ends, causing a greater amount of Anemo DMG over a larger area.\n\nHold\nDMG and AoE will gradually increase.\n\nElemental Absorption\nIf the vortex comes into contact with Hydro/Pyro/Cryo/Electro, it will deal additional elemental DMG of that type.\nElemental Absorption may only occur once per use."
+        },
+        "gcsimEffect": {
+          "keys": [],
+          "status": "nokey"
         }
       },
       {
@@ -4549,6 +4565,10 @@
         "description": "風の力を握りしめ、手のひらに真空の渦を集中させ、前方の敵に風元素ダメージを持続的に与える。\nスキル終了時、真空の渦は爆発し、より広範囲で強力な風元素ダメージを与える。\n\n長押し\nダメージと影響範囲が徐々に大きくなる。\n\n元素変化\n真空の渦が継続時間中に水元素/炎元素/氷元素/雷元素に接触すると、接触した元素の属性を獲得し、該当元素の付加ダメージを追加で与える。\n元素変化はスキル継続中に1回のみ発生する。",
         "en": {
           "description": "Grasping the wind's might, you form a vortex of vacuum in your palm, causing continuous Anemo DMG to opponents in front of you.\nThe vacuum vortex explodes when the skill duration ends, causing a greater amount of Anemo DMG over a larger area.\n\nHold\nDMG and AoE will gradually increase.\n\nElemental Absorption\nIf the vortex comes into contact with Hydro/Pyro/Cryo/Electro, it will deal additional elemental DMG of that type.\nElemental Absorption may only occur once per use."
+        },
+        "gcsimEffect": {
+          "keys": [],
+          "status": "nokey"
         }
       },
       {
@@ -4581,6 +4601,10 @@
         "description": "風の力を握りしめ、手のひらに真空の渦を集中させ、前方の敵に風元素ダメージを持続的に与える。\nスキル終了時、真空の渦は爆発し、より広範囲で強力な風元素ダメージを与える。\n\n長押し\nダメージと影響範囲が徐々に大きくなる。\n\n元素変化\n真空の渦が継続時間中に水元素/炎元素/氷元素/雷元素に接触すると、接触した元素の属性を獲得し、該当元素の付加ダメージを追加で与える。\n元素変化はスキル継続中に1回のみ発生する。",
         "en": {
           "description": "Grasping the wind's might, you form a vortex of vacuum in your palm, causing continuous Anemo DMG to opponents in front of you.\nThe vacuum vortex explodes when the skill duration ends, causing a greater amount of Anemo DMG over a larger area.\n\nHold\nDMG and AoE will gradually increase.\n\nElemental Absorption\nIf the vortex comes into contact with Hydro/Pyro/Cryo/Electro, it will deal additional elemental DMG of that type.\nElemental Absorption may only occur once per use."
+        },
+        "gcsimEffect": {
+          "keys": [],
+          "status": "nokey"
         }
       },
       {
@@ -4613,6 +4637,10 @@
         "description": "風の力を握りしめ、手のひらに真空の渦を集中させ、前方の敵に風元素ダメージを持続的に与える。\nスキル終了時、真空の渦は爆発し、より広範囲で強力な風元素ダメージを与える。\n\n長押し\nダメージと影響範囲が徐々に大きくなる。\n\n元素変化\n真空の渦が継続時間中に水元素/炎元素/氷元素/雷元素に接触すると、接触した元素の属性を獲得し、該当元素の付加ダメージを追加で与える。\n元素変化はスキル継続中に1回のみ発生する。",
         "en": {
           "description": "Grasping the wind's might, you form a vortex of vacuum in your palm, causing continuous Anemo DMG to opponents in front of you.\nThe vacuum vortex explodes when the skill duration ends, causing a greater amount of Anemo DMG over a larger area.\n\nHold\nDMG and AoE will gradually increase.\n\nElemental Absorption\nIf the vortex comes into contact with Hydro/Pyro/Cryo/Electro, it will deal additional elemental DMG of that type.\nElemental Absorption may only occur once per use."
+        },
+        "gcsimEffect": {
+          "keys": [],
+          "status": "nokey"
         }
       },
       {
@@ -4645,6 +4673,10 @@
         "description": "風の力を握りしめ、手のひらに真空の渦を集中させ、前方の敵に風元素ダメージを持続的に与える。\nスキル終了時、真空の渦は爆発し、より広範囲で強力な風元素ダメージを与える。\n\n長押し\nダメージと影響範囲が徐々に大きくなる。\n\n元素変化\n真空の渦が継続時間中に水元素/炎元素/氷元素/雷元素に接触すると、接触した元素の属性を獲得し、該当元素の付加ダメージを追加で与える。\n元素変化はスキル継続中に1回のみ発生する。",
         "en": {
           "description": "Grasping the wind's might, you form a vortex of vacuum in your palm, causing continuous Anemo DMG to opponents in front of you.\nThe vacuum vortex explodes when the skill duration ends, causing a greater amount of Anemo DMG over a larger area.\n\nHold\nDMG and AoE will gradually increase.\n\nElemental Absorption\nIf the vortex comes into contact with Hydro/Pyro/Cryo/Electro, it will deal additional elemental DMG of that type.\nElemental Absorption may only occur once per use."
+        },
+        "gcsimEffect": {
+          "keys": [],
+          "status": "nokey"
         }
       },
       {
@@ -57618,7 +57650,7 @@
             "duration": 0.383
           },
           {
-            "duration": 0.467
+            "duration": 0.5
           },
           {
             "duration": 1.117
@@ -57906,7 +57938,7 @@
     ],
     "source": {
       "genshinId": 10000136,
-      "frameSource": "推定（同じ武器種の 27 キャラの中央値。実測ではありません）"
+      "frameSource": "推定（同じ武器種の 28 キャラの中央値。実測ではありません）"
     },
     "constellations": [
       {
@@ -57966,7 +57998,7 @@
     ],
     "en": {
       "name": "Mitya",
-      "frameSource": "Estimated (median of 27 characters with the same weapon type; not measured)"
+      "frameSource": "Estimated (median of 28 characters with the same weapon type; not measured)"
     },
     "constellationEffects": [
       {
@@ -58504,7 +58536,31 @@
         "en": {
           "name": "Elemental Skill: Rechitativ: Sonorous Dawn",
           "description": "Reveals her true Water Imp form, dealing AoE Hydro DMG and gaining the Song of Ages Past effect: While this effect is active, Vodyanitsa summons the ancient Horn of Spring's Call, periodically moving closer to an opponent in a swift movement to attack them, dealing Hydro DMG.\nThe above two types of attacks will also decrease the Hydro RES and Cryo RES of opponents hit. Additionally, while the Song of Ages Past effect is active, your active character gains increased resistance to interruption and periodically regenerates HP based on Vodyanitsa's Max HP."
-        }
+        },
+        "gcsimEffect": {
+          "keys": [
+            "vodyanitsa-skill"
+          ],
+          "status": "ok"
+        },
+        "gcsimExtras": [
+          {
+            "key": "vodyanitsa-skill-cryo",
+            "label": "氷元素耐性ダウン（敵）",
+            "mode": "chain",
+            "en": {
+              "label": "Cryo RES Down (enemy)"
+            }
+          },
+          {
+            "key": "vodyanitsa-skill-hydro",
+            "label": "水元素耐性ダウン（敵）",
+            "mode": "chain",
+            "en": {
+              "label": "Hydro RES Down (enemy)"
+            }
+          }
+        ]
       },
       {
         "id": "10000140-hydro_q",
@@ -58540,6 +58596,10 @@
         "en": {
           "name": "Elemental Burst: Koda: Sink With Thee",
           "description": "Leads a song of the Water Imps which lures its listeners to their doom. This deals AoE Hydro DMG to the opponent.\nWhen in the **Song of Ages Past** state, DMG dealt is further increased."
+        },
+        "gcsimEffect": {
+          "keys": [],
+          "status": "nokey"
         }
       },
       {
@@ -58547,7 +58607,7 @@
         "name": "ダッシュ",
         "shortName": "D",
         "type": "dash",
-        "defaultDuration": 0.2,
+        "defaultDuration": 0.333,
         "en": {
           "name": "Sprint"
         }
@@ -58557,7 +58617,7 @@
         "name": "ジャンプ",
         "shortName": "J",
         "type": "jump",
-        "defaultDuration": 0.55,
+        "defaultDuration": 0.517,
         "en": {
           "name": "Jump"
         }
@@ -58577,12 +58637,13 @@
         "en": {
           "name": "The Last Djeguako Songstress",
           "talentName": "The Last Djeguako Songstress",
-          "description": "When the Elemental Skill Rechitativ: Sonorous Dawn is used, any Stellar Vortex on the field will turn into a Wandering Vortex instead. While the **Song of Ages Past** effect is active, nearby party members' Stellar Swirl reactions will generate Wandering Vortex instead.\nGenerating or detonating a Wandering Vortex will also reduce nearby opponents' Anemo RES by 35% for 6s. \nAdditionally, nearby party members who enter the Radiance: Stellar Swirl state while Song of Ages Past is in effect will have the Radiance: Stellar Swirl state extended by 4s.",
-          "gcsimNote": "Not implemented in gcsim"
+          "description": "When the Elemental Skill Rechitativ: Sonorous Dawn is used, any Stellar Vortex on the field will turn into a Wandering Vortex instead. While the **Song of Ages Past** effect is active, nearby party members' Stellar Swirl reactions will generate Wandering Vortex instead.\nGenerating or detonating a Wandering Vortex will also reduce nearby opponents' Anemo RES by 35% for 6s. \nAdditionally, nearby party members who enter the Radiance: Stellar Swirl state while Song of Ages Past is in effect will have the Radiance: Stellar Swirl state extended by 4s."
         },
-        "timing": "conditional",
-        "gcsimTarget": false,
-        "gcsimNote": "gcsim が未実装"
+        "timing": "computed",
+        "gcsimTarget": true,
+        "gcsimKeys": [
+          "vodyanitsa-a1"
+        ]
       },
       {
         "talentName": "十二弦の涙唄",
@@ -58597,17 +58658,18 @@
         "en": {
           "name": "Dirge of the Fandyr",
           "talentName": "Dirge of the Fandyr",
-          "description": "When the Elemental Skill Rechitativ: Sonorous Dawn is used, Vodyanitsa will also gain 25 stacks of **Lead Vocal** as well as 10 stacks of **Chorus**.\nThe two effects above last 30s each, and the stack count is refreshed when the Elemental Skill is used.",
-          "gcsimNote": "Not implemented in gcsim"
+          "description": "When the Elemental Skill Rechitativ: Sonorous Dawn is used, Vodyanitsa will also gain 25 stacks of **Lead Vocal** as well as 10 stacks of **Chorus**.\nThe two effects above last 30s each, and the stack count is refreshed when the Elemental Skill is used."
         },
-        "timing": "conditional",
-        "gcsimTarget": false,
-        "gcsimNote": "gcsim が未実装"
+        "timing": "computed",
+        "gcsimTarget": true,
+        "gcsimKeys": [
+          "vodyanitsa-a4"
+        ]
       }
     ],
     "source": {
       "genshinId": 10000140,
-      "frameSource": "gcsim PR #3274（未マージ・未検証。2026-11-18 時点）"
+      "gcsimKey": "vodyanitsa"
     },
     "constellations": [
       {
@@ -58673,8 +58735,7 @@
       }
     ],
     "en": {
-      "name": "Vodyanitsa",
-      "frameSource": "gcsim PR #3274 (unmerged, unverified, as of 2026-11-18)"
+      "name": "Vodyanitsa"
     },
     "constellationEffects": [
       {
@@ -58685,15 +58746,16 @@
         "description": "ヴォジャニーツァが**悠久の歌**の治療効果を発動した際、付近にいるチーム全員の攻撃力がヴォジャニーツァのHP上限の0.8%分アップする、継続時間5秒。",
         "en": {
           "name": "Waters in Full Splendor",
-          "description": "Each time Vodyanitsa triggers the healing effect of **Song of Ages Past**, it also increases the ATK of all nearby party members by 0.8% of her Max HP for 5s.",
-          "gcsimNote": "Not implemented in gcsim"
+          "description": "Each time Vodyanitsa triggers the healing effect of **Song of Ages Past**, it also increases the ATK of all nearby party members by 0.8% of her Max HP for 5s."
         },
         "dataSource": {
-          "duration": "アプリ側の分類（genshin-db の説明文）"
+          "duration": "genshin-db: 説明文の継続時間"
         },
-        "timing": "conditional",
-        "gcsimTarget": false,
-        "gcsimNote": "gcsim が未実装"
+        "timing": "computed",
+        "gcsimTarget": true,
+        "gcsimKeys": [
+          "vodyanitsa-c1"
+        ]
       },
       {
         "id": "10000140-hydro_c2",
@@ -58703,15 +58765,16 @@
         "description": "元素スキル流れる朝のレチタティーヴォの春を呼ぶ角笛が敵を攻撃した時、ヴォジャニーツァは「黒と白のデュエット」効果を獲得し、チームにいる自身のフィールド上キャラクターが与える水元素ダメージと氷元素ダメージの会心ダメージ+50%、継続時間5秒。 フィールド上に流星の嵐が存在する、または流星の嵐の起爆後5秒以内である場合、代わりにチームにいる自身のフィールド上キャラクターが与える星拡散反応ダメージの会心ダメージ+60%、継続時間5秒。 さらに、元素スキル流れる朝のレチタティーヴォが強化され、**悠久の歌**効果の継続時間+9秒。",
         "en": {
           "name": "Echoes That Pierce the Snow",
-          "description": "When the Horn of Spring's Call from the Elemental Skill Rechitativ: Sonorous Dawn attacks the opponent, Vodyanitsa gains the \"Two Voices in Black and White\" effect which increases the CRIT DMG from Hydro DMG and Cryo DMG dealt by your own currently active party member by 50% for 5s.\nIf there is a Wandering Vortex present on the field or in the 5s after a Wandering Vortex explodes, the effect changes to: increases the CRIT DMG from Stellar Swirl reaction DMG caused by your own currently active party member by 60% for 5s.\nAdditionally, the Elemental Skill Rechitativ: Sonorous Dawn is enhanced as follows: the duration of the **Song of Ages Past** effect is extended by 9s.",
-          "gcsimNote": "Not implemented in gcsim"
+          "description": "When the Horn of Spring's Call from the Elemental Skill Rechitativ: Sonorous Dawn attacks the opponent, Vodyanitsa gains the \"Two Voices in Black and White\" effect which increases the CRIT DMG from Hydro DMG and Cryo DMG dealt by your own currently active party member by 50% for 5s.\nIf there is a Wandering Vortex present on the field or in the 5s after a Wandering Vortex explodes, the effect changes to: increases the CRIT DMG from Stellar Swirl reaction DMG caused by your own currently active party member by 60% for 5s.\nAdditionally, the Elemental Skill Rechitativ: Sonorous Dawn is enhanced as follows: the duration of the **Song of Ages Past** effect is extended by 9s."
         },
         "dataSource": {
-          "duration": "アプリ側の分類（genshin-db の説明文）"
+          "duration": "genshin-db: 説明文の継続時間"
         },
-        "timing": "conditional",
-        "gcsimTarget": false,
-        "gcsimNote": "gcsim が未実装"
+        "timing": "computed",
+        "gcsimTarget": true,
+        "gcsimKeys": [
+          "vodyanitsa-c2"
+        ]
       },
       {
         "id": "10000140-hydro_c4",
@@ -58721,15 +58784,16 @@
         "description": "ヴォジャニーツァが**悠久の歌**の治療効果を発動した際、治療されるキャラクターのHPに基づき、それぞれ以下のような効果を発動する。 ・治療されるキャラクターのHPが40%未満の場合、HP回復量+50%。 ・治療されるキャラクターのHPが40%以上の場合、ヴォジャニーツァのHP上限+20%、継続時間6秒。この効果は最大3層まで重ね掛けでき、継続時間は層ごとに独立してカウントされる。",
         "en": {
           "name": "Melancholic Voice Upon the Gentle Waters",
-          "description": "When Vodyanitsa triggers the healing effect of **Song of Ages Past**, an additional effect will be triggered based on the healed character's HP.\n· If the character's HP is below 40%: The healing is increased by 50%; and\n· If the character's HP is 40% or above: Vodyanitsa's Max HP is increased by 20% for 6s. Max 3 stacks, and each stack's duration is counted independently.",
-          "gcsimNote": "Not implemented in gcsim"
+          "description": "When Vodyanitsa triggers the healing effect of **Song of Ages Past**, an additional effect will be triggered based on the healed character's HP.\n· If the character's HP is below 40%: The healing is increased by 50%; and\n· If the character's HP is 40% or above: Vodyanitsa's Max HP is increased by 20% for 6s. Max 3 stacks, and each stack's duration is counted independently."
         },
         "dataSource": {
-          "duration": "アプリ側の分類（genshin-db の説明文）"
+          "duration": "genshin-db: 説明文の継続時間"
         },
-        "timing": "conditional",
-        "gcsimTarget": false,
-        "gcsimNote": "gcsim が未実装"
+        "timing": "computed",
+        "gcsimTarget": true,
+        "gcsimKeys": [
+          "vodyanitsa-c4"
+        ]
       },
       {
         "id": "10000140-hydro_c6",
@@ -58738,13 +58802,14 @@
         "description": "命ノ星座「風雪を穿つこだま」の効果が強化され、「黒と白のデュエット」が付近にいるチーム内の全てのキャラクターに対して有効となる。 さらに、**悠久の歌**効果の継続期間中、付近にいるチームのキャラクター全員が与える星拡散反応のダメージが25%**向上**し、与える水元素ダメージと氷元素ダメージ+60%。",
         "en": {
           "name": "Neverending Song of Revelry",
-          "description": "The Constellation Echoes That Pierce the Snow is enhanced: \"Two Voices in Black and White\" now applies to all nearby party members.\nAdditionally, while the **Song of Ages Past** effect is active, Stellar Swirl reaction DMG dealt by nearby party members is **elevated** by 25% while Hydro DMG and Cryo DMG dealt are increased by 60%.",
-          "gcsimNote": "Not implemented in gcsim"
+          "description": "The Constellation Echoes That Pierce the Snow is enhanced: \"Two Voices in Black and White\" now applies to all nearby party members.\nAdditionally, while the **Song of Ages Past** effect is active, Stellar Swirl reaction DMG dealt by nearby party members is **elevated** by 25% while Hydro DMG and Cryo DMG dealt are increased by 60%."
         },
         "dataSource": {},
         "timing": "conditional",
-        "gcsimTarget": false,
-        "gcsimNote": "gcsim が未実装"
+        "gcsimTarget": true,
+        "gcsimKeys": [
+          "vodyanitsa-c6"
+        ]
       }
     ]
   },

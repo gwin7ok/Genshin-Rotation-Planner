@@ -1,6 +1,6 @@
 {
  "version": 1,
- "gcsimVersion": "v2.50.0",
+ "gcsimVersion": "v2.51.0",
  "chars": {
   "10000125-hydro": "chars/10000125-hydro-columbina.json",
   "10000073-dendro": "chars/10000073-dendro-nahida.json",

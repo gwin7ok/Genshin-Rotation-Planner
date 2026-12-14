@@ -87,6 +87,11 @@ export const KEY_OVERRIDES: Record<string, KeyOverride> = {
   'lauma-c2-lunarbloom-buff': o('ラウマ 命ノ星座2「北の戒めを綴りて 伝承を語れ」: 月開花'),
   'lauma-c4-icd': o('ラウマ 命ノ星座4「巨熊の力を 恋い慕うこと勿れ」: 発動間隔', { cooldownOf: 'lauma-c4' }),
 
+  // --- ヴォジャニーツァ -------------------------------------------------------
+  'vodyanitsa-skill': o('ヴォジャニーツァ 元素スキル「流れる朝のレチタティーヴォ」: 悠久の歌'),
+  'vodyanitsa-skill-cryo': o('ヴォジャニーツァ 元素スキル: 氷元素耐性ダウン', { nameEn: 'Vodyanitsa Elemental Skill: Cryo RES Down' }),
+  'vodyanitsa-skill-hydro': o('ヴォジャニーツァ 元素スキル: 水元素耐性ダウン', { nameEn: 'Vodyanitsa Elemental Skill: Hydro RES Down' }),
+
   // --- 武器 -------------------------------------------------------------------
   'a-thousand-floating-dreams': o('千夜に浮かぶ夢: 元素熟知（自身）'),
   'a-thousand-floating-dreams-party-*': o('千夜に浮かぶ夢: パーティの元素バフ'),
@@ -100,6 +105,17 @@ export const KEY_OVERRIDES: Record<string, KeyOverride> = {
   'nocturnes-curtain-call-buff-cd': o('帳の夜曲: 会心ダメージ（12秒）', { kind: 'effect', note: 'cd = crit dmg（クールダウンではない）' }),
   'skyward-atlas': o('天空の巻: 元素ダメージ'),
   'skyward-atlas-icd': o('天空の巻: 発動間隔（30秒）'),
+  'starsealed-cd': o('秘星の聖典: 会心ダメージ', { kind: 'effect', note: 'cd = crit dmg（クールダウンではない）' }),
+  'starsealed-em-buff': o('秘星の聖典: 元素熟知（20秒）'),
+  'starsealed-ssc-cd': o('秘星の聖典: 星電導会心ダメージ', { kind: 'effect', nameEn: "Starsealed Edict (Dawnstar's Flowing Trail): Stellar-Conduct CRIT DMG", note: 'cd = crit dmg（クールダウンではない）' }),
+  'maelstrom-heal-bonus': o('旋流の讃美歌: 与える治療効果'),
+  'maelstrom-atkp-bonus': o('旋流の讃美歌: 攻撃力（真実を告げる蜜酒）'),
+  'maelstrom-buff': o('旋流の讃美歌: 真実を告げる蜜酒（10秒）'),
+  'maelstrom-bonus': o('旋流の讃美歌: 凍結・星拡散強化（5秒）'),
+  'breezeborne-refrain-er': o('風に遊ぶ弦: 元素チャージ効率', { nameEn: "Breezeborne Refrain (Viper's Ballad): Energy Recharge" }),
+  'thus-lied-the-viper': o('風に遊ぶ弦: 蛇舌の猛毒（12秒）', { nameEn: "Breezeborne Refrain (Viper's Ballad): Thus Lied the Viper (12s)" }),
+  'breezeborne-stellar': o('風に遊ぶ弦: 蛇舌の猛毒（星反応ダメージ）'),
+  'breezeborne-icd': o('風に遊ぶ弦: 純潔なる者の聖歌 獲得間隔', { kind: 'internal', note: '0.03 秒（効果を重ねる間隔）' }),
 
   // --- 聖遺物 -----------------------------------------------------------------
   'dm-2pc': o('深林の記憶 2セット'),

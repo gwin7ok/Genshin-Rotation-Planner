@@ -1,6 +1,6 @@
 {
- "gcsimCommit": "b107b5dc5cb88977bed5270e5d83e64934730d4d",
- "generatedAt": "2026-11-12T06:50:09.696Z",
+ "gcsimCommit": "346047506e6499fcf4971c62d6428d54a6e22192",
+ "generatedAt": "2026-12-14T11:23:24.549Z",
  "excludedNext": [
   "10000057-geo_ca|dash",
   "10000057-geo_ca|jump",
@@ -4776,6 +4776,68 @@
    {
     "with": 11,
     "without": 8
+   }
+  ],
+  "10000140-hydro_e": {
+   "with": 0,
+   "without": 0
+  },
+  "10000140-hydro_q": {
+   "with": 0,
+   "without": 0
+  },
+  "10000140-hydro_ca": {
+   "with": 15,
+   "without": 15,
+   "afterNormal": {
+    "with": 15,
+    "without": 15,
+    "d0": {
+     "with": 0,
+     "without": 0
+    }
+   }
+  },
+  "10000140-hydro_n": [
+   {
+    "with": 0,
+    "without": 0,
+    "afterCharged": {
+     "with": 0,
+     "without": 0,
+     "d0": {
+      "with": 9,
+      "without": 9
+     }
+    },
+    "afterBurst": {
+     "with": 0,
+     "without": 0,
+     "d0": {
+      "with": 2,
+      "without": 2
+     }
+    },
+    "afterSkill": {
+     "with": 0,
+     "without": 0,
+     "d0": {
+      "with": 9,
+      "without": 9
+     }
+    }
+   },
+   {
+    "with": 0,
+    "without": 0
+   },
+   {
+    "with": 0,
+    "without": 0
+   },
+   {
+    "with": 0,
+    "without": 0
    }
   ],
   "10000148-electro_e": {

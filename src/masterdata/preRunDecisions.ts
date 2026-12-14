@@ -35,6 +35,8 @@ export const PRE_RUN_DECISIONS: Record<string, PreRunDecision> = {
   'dehya-redmanes-blood': { reason: 'conditional', note: 'ディシア E: 紅鬃の血。ダメージを受けたときに付く' },
   'lauma-skill-shred-dendro': { reason: 'conditional', note: 'ラウマ E: 耐性ダウン。命中で付く（更新される）' },
   'lauma-skill-shred-hydro': { reason: 'conditional', note: 'ラウマ E: 耐性ダウン。命中で付く（更新される）' },
+  'vodyanitsa-skill-cryo': { reason: 'conditional', note: 'ヴォジャニーツァ E: 氷元素耐性ダウン。命中で付く（更新される）' },
+  'vodyanitsa-skill-hydro': { reason: 'conditional', note: 'ヴォジャニーツァ E: 水元素耐性ダウン。命中で付く（更新される）' },
   'lunarprayer': { reason: 'conditional', note: 'ニィロウ N: 祈月。剣舞の状態で、通常攻撃のときに付く' },
   'ganyu-burst-mark': { reason: 'short', note: '甘雨 Q: 印。約 1.4 秒' },
   'shenhe-burst-shred-cryo': { reason: 'short', note: '申鶴 Q: 耐性ダウン。約 0.6 秒（命中のたびに更新）' },

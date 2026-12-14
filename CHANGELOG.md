@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-14
+
+### 追加
+- gcsim v2.51.0 に対応（ヴォジャニーツァ正式対応・秘星の聖典・旋流の讃美歌ほか）
+- Claude Code 設定ファイルを追加
+
 ## [1.17.1] - 2026-11-30
 
 ### 修正
@@ -454,7 +460,8 @@
 ### 変更
 - 保存・設定の読み書きを 1 か所（`persistence.ts`）に集約（保存データの形式は変更なし）。
 
-[Unreleased]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.17.1...HEAD
+[Unreleased]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.18.0...HEAD
+[1.18.0]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.17.1...v1.18.0
 [1.17.1]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.16.2...v1.17.0
 [1.16.2]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.16.1...v1.16.2

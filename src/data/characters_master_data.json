@@ -56027,18 +56027,11 @@
             }
           },
           {
-            "duration": 0.717,
+            "duration": 0.783,
             "frames": {
-              "total": 43,
+              "total": 47,
               "hitmark": 47,
-              "cancels": {
-                "aim": 47,
-                "skill": 47,
-                "burst": 47,
-                "dash": 47,
-                "jump": 47,
-                "swap": 47
-              },
+              "cancels": {},
               "source": "attack.go:attackFrames[2]"
             }
           }
@@ -56055,14 +56048,11 @@
         "shortName": "C",
         "type": "charged",
         "frames": {
-          "total": 94,
-          "cancels": {
-            "dash": 86,
-            "jump": 86
-          },
+          "total": 0,
+          "cancels": {},
           "source": "aimed.go:aimedFrames[1]"
         },
-        "defaultDuration": 1.567,
+        "defaultDuration": 0,
         "description": "通常攻撃\n最大3段の連続射撃を行う。\n\n重撃\nダメージがより高く、より精確な狙い撃ちを発動する。\n照準時、岩晶を矢先に凝集させ、岩晶に満ちた矢で敵に岩元素ダメージを与える。\n\n落下攻撃\n空中から矢の雨を放ち、凄まじいスピードで落下し地面に衝撃を与え、落下時に範囲ダメージを与える。",
         "en": {
           "name": "Aimed Shot (fully charged)",
@@ -56078,28 +56068,27 @@
         "cooldown": 18,
         "effectDuration": 25,
         "frames": {
-          "total": 14,
+          "total": 44,
           "cancels": {
             "attack": 33,
-            "aim": 44,
-            "skill": 20,
             "burst": 15,
+            "jump": 14,
             "walk": 32,
+            "dash": 14,
             "swap": 13
           },
           "source": "skill.go:skillFrames"
         },
         "dataSource": {
           "cooldown": "クールタイム",
-          "effectDuration": "ルミの継続時間",
-          "cooldownStart": "skill.go:skillCDStart"
+          "effectDuration": "ルミの継続時間"
         },
-        "defaultDuration": 0.233,
+        "defaultDuration": 0.733,
         "mode": {
           "label": "ルミの再発動の受付",
           "description": "ルミの再発動の受付（受付）。この間の元素スキル（E）は別の動作になり、CT を使わない",
           "startDelayFrames": 0,
-          "durationFrames": 36,
+          "durationFrames": 48,
           "swap": "ends",
           "enders": [],
           "holdByDefault": false,
@@ -56110,20 +56099,64 @@
           "repress": {
             "frames": [
               {
-                "total": 10,
-                "cancels": {},
-                "source": "skill.go:skillRecastFrames（InitAbilSlice(10)。未検証）"
+                "total": 44,
+                "cancels": {
+                  "skill": 16,
+                  "attack": 16,
+                  "burst": 15,
+                  "jump": 14,
+                  "walk": 32,
+                  "dash": 14,
+                  "swap": 13
+                },
+                "source": "linnea/skill.go:skillRecastFrames"
+              },
+              {
+                "total": 44,
+                "cancels": {
+                  "skill": 16,
+                  "attack": 16,
+                  "burst": 15,
+                  "jump": 14,
+                  "walk": 32,
+                  "dash": 14,
+                  "swap": 13
+                },
+                "source": "linnea/skill.go:skillRecastFrames"
+              },
+              {
+                "total": 44,
+                "cancels": {
+                  "skill": 16,
+                  "attack": 16,
+                  "burst": 15,
+                  "jump": 14,
+                  "walk": 32,
+                  "dash": 14,
+                  "swap": 13
+                },
+                "source": "linnea/skill.go:skillRecastFrames"
+              },
+              {
+                "total": 124,
+                "cancels": {
+                  "dash": 70,
+                  "jump": 70,
+                  "walk": 107
+                },
+                "source": "linnea/skill.go:skillMillionFrames"
               }
             ],
-            "maxUses": 3,
+            "maxUses": 4,
             "refreshFrames": [
-              36,
-              36,
-              36
+              48,
+              48,
+              48,
+              48
             ],
             "endsOnLast": true
           },
-          "source": "linnea/skill.go: AddStatus(skillRecastKey, 0.6*60, true)（E のたびに更新）、recastCount == 3 で DeleteStatus して大技。SetCDWithDelay(skill, 18*60, 1)",
+          "source": "linnea/skill.go: AddStatus(skillRecastKey, 0.8*60, true)（E のたびに更新）、recastCount == 4 で DeleteStatus して大技（skillMillionFrames）。SetCDWithDelay(skill, 18*60, 30)",
           "keepEffectBar": true,
           "en": {
             "label": "Lumi recast window",
@@ -56131,14 +56164,26 @@
           }
         },
         "description": "ルミと一緒に冒険しよう！ルミは一回押しか連打かで、それぞれ異なる形態で出撃する。\n\n一回押し\nルミは**とっておき形態**で出撃し、近くの敵を継続的に攻撃して岩元素範囲ダメージを与える。近くに月籠が存在する場合、ルミは近くの敵に月結晶反応ダメージと見なされる岩元素範囲ダメージを与える。\n\n連打\nいざ、本気を見せる時だ！元素スキル発動後、元素スキルまたは通常攻撃を連打すると、リンネアはルミにキラキラの宝石をたくさん食べさせ、お腹いっぱいになったルミは**さいごのきりふだ形態**で出撃し、近くの敵に月結晶反応ダメージと見なされる極めて強力な岩元素範囲ダメージを1回与え、**がんばり形態**に切り替わる。\nまた、元素スキルを連打している間は、リンネアの中断耐性がアップする。",
-        "cooldownStart": {
-          "from": "motionStart",
-          "delay": 0.017
-        },
         "en": {
           "name": "Elemental Skill: Countermeasure: Lumi's Battle Cry!",
           "description": "Adventure with Lumi! Depending on how you Tap, Lumi attacks in different forms.\n\nTap\nLumi strikes in a **Super Power Form**, attacking nearby enemies continuously, dealing AoE Geo DMG. If there are Moondrifts nearby, Lumi will also deal AoE Geo DMG to nearby enemies, which will be considered Lunar-Crystallize Reaction DMG.\n\nContinuous Tapping\nTime to show what we're really capable of! After using her Elemental Skill, Linnea will feed Lumi sparkling gemstones when her Elemental Skill or Normal Attack is Tapped repeatedly. A full-bellied Lumi will strike in her **Ultimate Power Form**, dealing an especially powerful instance of AoE Geo DMG that is considered Lunar-Crystallize Reaction DMG, switching to **Standard Power Form**.\nAdditionally, tapping the Elemental Skill increases Linnea's interruption resistance."
-        }
+        },
+        "gcsimEffect": {
+          "keys": [
+            "linnea-super-power"
+          ],
+          "status": "ok"
+        },
+        "gcsimExtras": [
+          {
+            "key": "linnea-skill-recast",
+            "label": "リンネア 元素スキル: 再発動受付"
+          },
+          {
+            "key": "linnea-standard-power",
+            "label": "リンネア 元素スキル「ルミのやっふー作戦」: 標準パワー（ルミ）"
+          }
+        ]
       },
       {
         "id": "10000130-geo_q",
@@ -56149,9 +56194,13 @@
         "cooldown": 15,
         "effectDuration": 12,
         "frames": {
-          "total": 110,
+          "total": 151,
           "cancels": {
-            "skill": 96,
+            "attack": 147,
+            "skill": 95,
+            "dash": 98,
+            "jump": 99,
+            "walk": 119,
             "swap": 97
           },
           "source": "burst.go:burstFrames"
@@ -56161,7 +56210,7 @@
           "effectDuration": "治療継続時間",
           "cooldownStart": "burst.go:SetCD（遅れなし）"
         },
-        "defaultDuration": 1.833,
+        "defaultDuration": 2.517,
         "description": "超うでききの冒険者も、適度に休まないと！リンネアのもと、ルミは**とっておき形態**で出撃して、近くのチーム内キャラクター全員のHPを回復する。さらにその後の一定時間、近くのフィールド上にいるキャラクターのHPを継続的に回復する。回復量はリンネアの防御力に基づく。\n元素爆発の発動時、ルミがすでに出撃している場合、ルミの出撃形態は変わらずに継続時間がリセットされる。",
         "cooldownStart": {
           "from": "motionStart",
@@ -56170,6 +56219,12 @@
         "en": {
           "name": "Elemental Burst: Memo: Survival Guide in Extreme Conditions",
           "description": "Even master adventurers need proper rest! Linnea summons Lumi to strike in **Super Power Form**, healing nearby party members. For a short duration, she will continuously heal nearby active party members based on Linnea's DEF.\nIf Lumi is already on the field when Linnea unleashes Elemental Burst, Lumi's active duration will be reset instead and her Strike Form will not change."
+        },
+        "gcsimEffect": {
+          "keys": [
+            "linnea-super-power"
+          ],
+          "status": "ok"
         }
       },
       {
@@ -56177,7 +56232,7 @@
         "name": "ダッシュ",
         "shortName": "D",
         "type": "dash",
-        "defaultDuration": 0.2,
+        "defaultDuration": 0.333,
         "en": {
           "name": "Sprint"
         }
@@ -56187,7 +56242,7 @@
         "name": "ジャンプ",
         "shortName": "J",
         "type": "jump",
-        "defaultDuration": 0.55,
+        "defaultDuration": 0.517,
         "en": {
           "name": "Jump"
         }
@@ -56204,12 +56259,13 @@
         "en": {
           "name": "Field Observation Notes",
           "talentName": "Field Observation Notes",
-          "description": "When Lumi is present on the field, the Geo RES of opponents near Lumi will decrease by 15%.\n\nMoonsign: Ascendant Gleam: Linnea's Elemental Skill **Countermeasure: Lumi's Battle Cry!** and Elemental Burst **Memo: Survival Guide in Extreme Conditions** are enhanced. After summoning Lumi, the Geo RES of opponents near Lumi will be further decreased by 15%.",
-          "gcsimNote": "Not implemented in gcsim"
+          "description": "When Lumi is present on the field, the Geo RES of opponents near Lumi will decrease by 15%.\n\nMoonsign: Ascendant Gleam: Linnea's Elemental Skill **Countermeasure: Lumi's Battle Cry!** and Elemental Burst **Memo: Survival Guide in Extreme Conditions** are enhanced. After summoning Lumi, the Geo RES of opponents near Lumi will be further decreased by 15%."
         },
-        "timing": "conditional",
-        "gcsimTarget": false,
-        "gcsimNote": "gcsim が未実装"
+        "timing": "computed",
+        "gcsimTarget": true,
+        "gcsimKeys": [
+          "linnea-a1"
+        ]
       },
       {
         "talentName": "博物分類図鑑",
@@ -56221,17 +56277,18 @@
         "en": {
           "name": "Universal Naturalist Archive",
           "talentName": "Universal Naturalist Archive",
-          "description": "Linnea will increase the Elemental Mastery of certain characters in your party according to your current active character. Increase in Elemental Mastery is based on 5% of Linnea's DEF. If your current active character:\n· Is a Moonsign character: Increase this character's Elemental Mastery.\n· Is not a Moonsign character: Increase Linnea's own Elemental Mastery.",
-          "gcsimNote": "Not implemented in gcsim"
+          "description": "Linnea will increase the Elemental Mastery of certain characters in your party according to your current active character. Increase in Elemental Mastery is based on 5% of Linnea's DEF. If your current active character:\n· Is a Moonsign character: Increase this character's Elemental Mastery.\n· Is not a Moonsign character: Increase Linnea's own Elemental Mastery."
         },
-        "timing": "conditional",
-        "gcsimTarget": false,
-        "gcsimNote": "gcsim が未実装"
+        "timing": "always",
+        "gcsimTarget": true,
+        "gcsimKeys": [
+          "linnea-a4"
+        ]
       }
     ],
     "source": {
       "genshinId": 10000130,
-      "frameSource": "gcsim PR #2596（未マージ・未検証。2026-11-10 時点）"
+      "gcsimKey": "linnea"
     },
     "constellations": [
       {
@@ -56290,8 +56347,7 @@
       }
     ],
     "en": {
-      "name": "Linnea",
-      "frameSource": "gcsim PR #2596 (unmerged, unverified, as of 2026-11-10)"
+      "name": "Linnea"
     },
     "constellationEffects": [
       {
@@ -56302,15 +56358,16 @@
         "description": "元素スキル**ルミのやっふー作戦**を発動した時、または「月籠の共鳴」が発動した時、リンネアは「文献調査」効果を6層獲得する。この効果は10秒間持続し、最大18層まで累積できる。付近にいるチーム内キャラクターが月結晶反応ダメージを与えた時、「文献調査」が1層消費され、与えるダメージがリンネアの防御力の75%分アップする。 また、ルミが**さいごのきりふだ形態**で100万トンハンマーを使用すると、リンネアは「文献調査」を最大5層消費する。この時、1層につき与えるダメージがリンネアの防御力の150%分アップする。",
         "en": {
           "name": "Provisional Classification",
-          "description": "When unleashing Elemental Skill **Countermeasure: Lumi's Battle Cry!**, or when triggering Moondrift Harmony, Linnea gains 6 stacks of the Field Catalog effect for 10s. Max 18 stacks. When nearby party members deal Lunar-Crystallize Reaction DMG, consume 1 stack of Field Catalog to increase the DMG dealt. The increase in DMG is equal to 75% of Linnea's DEF.\nAdditionally, when Lumi uses Million Ton Crush in her **Ultimate Power Form**, Linnea can consume up to 5 stacks of Field Catalog. Each stack will increase the DMG dealt by 150% of Linnea's DEF.",
-          "gcsimNote": "Not implemented in gcsim"
+          "description": "When unleashing Elemental Skill **Countermeasure: Lumi's Battle Cry!**, or when triggering Moondrift Harmony, Linnea gains 6 stacks of the Field Catalog effect for 10s. Max 18 stacks. When nearby party members deal Lunar-Crystallize Reaction DMG, consume 1 stack of Field Catalog to increase the DMG dealt. The increase in DMG is equal to 75% of Linnea's DEF.\nAdditionally, when Lumi uses Million Ton Crush in her **Ultimate Power Form**, Linnea can consume up to 5 stacks of Field Catalog. Each stack will increase the DMG dealt by 150% of Linnea's DEF."
         },
         "dataSource": {
-          "duration": "アプリ側の分類（genshin-db の説明文）"
+          "duration": "genshin-db: 説明文の継続時間"
         },
-        "timing": "conditional",
-        "gcsimTarget": false,
-        "gcsimNote": "gcsim が未実装"
+        "timing": "computed",
+        "gcsimTarget": true,
+        "gcsimKeys": [
+          "linnea-c1"
+        ]
       },
       {
         "id": "10000130-geo_c2",
@@ -56320,15 +56377,16 @@
         "description": "月籠の共鳴を発動した後の8秒間、チーム内の全ての水元素と岩元素キャラクターの会心ダメージ+40%。さらに、ルミが**さいごのきりふだ形態**で100万トンハンマーを使用した際の会心ダメージ+150%。 月兆・満照：ルミが**とっておき形態**でパワーハンマーを使用、またはさいごのきりふだ形態で100万トンハンマーを使用した時、月籠の共鳴を1回発動する。なお、その際の月籠の共鳴は、チーム内の全ての水元素と岩元素キャラクターが元素反応に関与したものとみなされる。",
         "en": {
           "name": "Tidings of Joy and Sorrow",
-          "description": "Within 8s after triggering Moondrift Harmony, all Hydro and Geo party members have their CRIT DMG increased by 40%. Additionally, when Lumi uses Million Ton Crush in her **Ultimate Power Form**, the CRIT DMG of that attack increases by an additional 150%. \n\nMoonsign: Ascendant Gleam: When Lumi uses Heavy Overdrive Hammer in her **Super Power Form**, or when she uses Million Ton Crush in her Ultimate Power Form, an instance of Moondrift Harmony will be triggered. For this instance of Moondrift Harmony, all Hydro and Geo characters in the party will be considered to have applied their Elements in the reaction.",
-          "gcsimNote": "Not implemented in gcsim"
+          "description": "Within 8s after triggering Moondrift Harmony, all Hydro and Geo party members have their CRIT DMG increased by 40%. Additionally, when Lumi uses Million Ton Crush in her **Ultimate Power Form**, the CRIT DMG of that attack increases by an additional 150%. \n\nMoonsign: Ascendant Gleam: When Lumi uses Heavy Overdrive Hammer in her **Super Power Form**, or when she uses Million Ton Crush in her Ultimate Power Form, an instance of Moondrift Harmony will be triggered. For this instance of Moondrift Harmony, all Hydro and Geo characters in the party will be considered to have applied their Elements in the reaction."
         },
         "dataSource": {
-          "duration": "アプリ側の分類（genshin-db の説明文）"
+          "duration": "genshin-db: 説明文の継続時間"
         },
-        "timing": "conditional",
-        "gcsimTarget": false,
-        "gcsimNote": "gcsim が未実装"
+        "timing": "computed",
+        "gcsimTarget": true,
+        "gcsimKeys": [
+          "linnea-c2"
+        ]
       },
       {
         "id": "10000130-geo_c4",
@@ -56338,30 +56396,17 @@
         "description": "月籠の共鳴を発動した後の5秒間、リンネア及びフィールド上にいる自身のチーム内キャラクターの防御力+25%。リンネアがフィールド上にいる場合、上記の防御力アップ効果は重ね掛けされる。",
         "en": {
           "name": "Expert Instinct",
-          "description": "Within 5s after Moondrift Harmony is triggered, increase the DEF of Linnea and your current active character by 25% respectively. When Linnea is on field, the DEF-increasing effect can be stacked.",
-          "gcsimNote": "Not implemented in gcsim"
+          "description": "Within 5s after Moondrift Harmony is triggered, increase the DEF of Linnea and your current active character by 25% respectively. When Linnea is on field, the DEF-increasing effect can be stacked."
         },
         "dataSource": {
-          "duration": "アプリ側の分類（genshin-db の説明文）"
+          "duration": "genshin-db: 説明文の継続時間"
         },
-        "timing": "conditional",
-        "gcsimTarget": false,
-        "gcsimNote": "gcsim が未実装"
-      },
-      {
-        "id": "10000130-geo_c6",
-        "level": 6,
-        "name": "ゴールデンビーグルの夢",
-        "description": "命ノ星座「未分類のモノたち」の効果が強化され、元素スキル**ルミのやっふー作戦**、または月籠の共鳴が発動した時、リンネアは最大層数の「文献調査」効果を獲得する。また、「文献調査」を消費する際、本来の2倍の層数を消費し、ダメージアップ効果が元の150%になる。 月兆・満照：付近にいるチーム内キャラクターが与える月結晶反応ダメージが25%**向上**する。",
-        "en": {
-          "name": "Golden Beagle's Dream",
-          "description": "The effects of the Constellation, Provisional Classification, are enhanced: When unleashing Elemental Skill **Countermeasure: Lumi's Battle Cry!**, or when triggering Moondrift Harmony, Linnea will directly gain the maximum number of Field Catalog stacks. When consuming Field Catalog, consume twice the original number of stacks, such that the increase in DMG will be boosted to 150% of the original value.\n\nMoonsign: Ascendant Gleam: Lunar-Crystallize Reaction DMG dealt by nearby party members is **elevated** by 25%.",
-          "gcsimNote": "Not implemented in gcsim"
-        },
-        "dataSource": {},
-        "timing": "conditional",
-        "gcsimTarget": false,
-        "gcsimNote": "gcsim が未実装"
+        "timing": "computed",
+        "gcsimTarget": true,
+        "gcsimKeys": [
+          "linnea-c4",
+          "linnea-c4-self"
+        ]
       }
     ]
   },
@@ -57630,7 +57675,7 @@
       "attacker",
       "subAttacker"
     ],
-    "avatarUrl": "",
+    "avatarUrl": "https://enka.network/ui/UI_AvatarIcon_Mitya.png",
     "color": "#a855f7",
     "accentColor": "#a855f7",
     "availableActions": [
@@ -57766,7 +57811,7 @@
             "description": "While the Detection Core exists (25s). A tapped E gives the Stable state and a held E gives Overload. Using E again within 6s switches the Detection Core state (no CD). During Overload, with at least 1 Transformation Beacon, Charged Attacks become the special Charged Attack \"Phased Detonation\" and consume all Beacons"
           }
         },
-        "description": "理論上比較的安全な当量で、理論上比較的安全な実験を適度に行い、雷元素範囲ダメージを与える。さらに、一回押しと長押しによって異なる方法で**検知コア**を生成する。\n\n元素スキル定律・変数検知を発動してから6秒以内に再度元素スキルを一回押しすると、検知コアの状態を切り替えることができる。この方法で状態を切り替えることができるのは、1.5秒ごとに一回のみ。",
+        "description": "理論上比較的安全な当量で、理論上比較的安全な実験を適度に行い、雷元素範囲ダメージを与える。さらに、一回押しと長押しによって異なる方法で**検知コア**を生成する。\n\n元素スキル定律・変数検知を発動してから6秒以内に再度元素スキルを一回押しすると、検知コアの状態を切り替えることができる。この方法で状態を切り替えることができるのは、1.5秒ごとに1回のみ。",
         "en": {
           "name": "Elemental Skill: Principle: Variable Detection",
           "description": "Conducts a theoretically relatively safe experiment at a theoretically relatively safe yield, dealing AoE Electro DMG and creating a **Detection Core** in different ways depending on whether the Skill is tapped or held.\n\nTapping the Elemental Skill Principle: Variable Detection again within 6s after using it changes the Detection Core's state. The Detection Core's state can be changed in this way every 1.5s."
@@ -57869,7 +57914,7 @@
             "description": "While the Detection Core exists (25s). A tapped E gives the Stable state and a held E gives Overload. Using E again within 6s switches the Detection Core state (no CD). During Overload, with at least 1 Transformation Beacon, Charged Attacks become the special Charged Attack \"Phased Detonation\" and consume all Beacons"
           }
         },
-        "description": "理論上比較的安全な当量で、理論上比較的安全な実験を適度に行い、雷元素範囲ダメージを与える。さらに、一回押しと長押しによって異なる方法で**検知コア**を生成する。\n\n元素スキル定律・変数検知を発動してから6秒以内に再度元素スキルを一回押しすると、検知コアの状態を切り替えることができる。この方法で状態を切り替えることができるのは、1.5秒ごとに一回のみ。",
+        "description": "理論上比較的安全な当量で、理論上比較的安全な実験を適度に行い、雷元素範囲ダメージを与える。さらに、一回押しと長押しによって異なる方法で**検知コア**を生成する。\n\n元素スキル定律・変数検知を発動してから6秒以内に再度元素スキルを一回押しすると、検知コアの状態を切り替えることができる。この方法で状態を切り替えることができるのは、1.5秒ごとに1回のみ。",
         "en": {
           "name": "Elemental Skill (Hold): Principle: Variable Detection",
           "description": "Conducts a theoretically relatively safe experiment at a theoretically relatively safe yield, dealing AoE Electro DMG and creating a **Detection Core** in different ways depending on whether the Skill is tapped or held.\n\nTapping the Elemental Skill Principle: Variable Detection again within 6s after using it changes the Detection Core's state. The Detection Core's state can be changed in this way every 1.5s."
@@ -57944,7 +57989,7 @@
       {
         "level": 1,
         "name": "欠落の痕跡を追う観察者",
-        "description": "**変形ビーコン**の所持上限が5つにアップする。元素スキル定律・変数検知を発動した時、追加で変形ビーコンを1つ生成する。 **検知コア**が存在している間、チーム内の自身のフィールド上キャラクターの会心ダメージ+40%。 また、変形ビーコンを生成した時、ミティヤ自身の元素エネルギーを10回復する。この効果は8秒ごとに1回のみ発動可能。",
+        "description": "**変形ビーコン**の所持上限が5つにアップする。元素スキル定律・変数検知を発動した時、追加で変形ビーコンを1つ生成する。 **検知コア**が存在している間、チーム内の自身のフィールド上キャラクターの会心ダメージ+40%。 また、変形ビーコンを生成した時、ミティヤ自身の元素エネルギーを10ポイント回復する。この効果は8秒ごとに1回のみ発動可能。",
         "en": {
           "name": "The Observer Seeking What Is Missing",
           "description": "The maximum number of **Gradient Beacons** Mitya can carry is increased to 5. Using the Elemental Skill Principle: Variable Detection additionally creates 1 Gradient Beacon.\nWhile the **Detection Core** is present, your own active character's CRIT DMG is increased by 40%.\nAdditionally, Mitya regenerates 10 Elemental Energy when a Gradient Beacon is created. This effect can be triggered once every 8s."
@@ -58006,7 +58051,7 @@
         "level": 1,
         "name": "欠落の痕跡を追う観察者",
         "duration": 25,
-        "description": "**変形ビーコン**の所持上限が5つにアップする。元素スキル定律・変数検知を発動した時、追加で変形ビーコンを1つ生成する。 **検知コア**が存在している間、チーム内の自身のフィールド上キャラクターの会心ダメージ+40%。 また、変形ビーコンを生成した時、ミティヤ自身の元素エネルギーを10回復する。この効果は8秒ごとに1回のみ発動可能。",
+        "description": "**変形ビーコン**の所持上限が5つにアップする。元素スキル定律・変数検知を発動した時、追加で変形ビーコンを1つ生成する。 **検知コア**が存在している間、チーム内の自身のフィールド上キャラクターの会心ダメージ+40%。 また、変形ビーコンを生成した時、ミティヤ自身の元素エネルギーを10ポイント回復する。この効果は8秒ごとに1回のみ発動可能。",
         "en": {
           "name": "The Observer Seeking What Is Missing",
           "description": "The maximum number of **Gradient Beacons** Mitya can carry is increased to 5. Using the Elemental Skill Principle: Variable Detection additionally creates 1 Gradient Beacon.\nWhile the **Detection Core** is present, your own active character's CRIT DMG is increased by 40%.\nAdditionally, Mitya regenerates 10 Elemental Energy when a Gradient Beacon is created. This effect can be triggered once every 8s.",
@@ -58064,7 +58109,7 @@
     "roles": [
       "supporter"
     ],
-    "avatarUrl": "",
+    "avatarUrl": "https://enka.network/ui/UI_AvatarIcon_Valeriy.png",
     "color": "#a855f7",
     "accentColor": "#a855f7",
     "availableActions": [
@@ -59191,6 +59236,270 @@
     ]
   },
   {
+    "id": "10000147-electro",
+    "name": "ダニカ",
+    "englishName": "Danica",
+    "element": "electro",
+    "weaponType": "claymore",
+    "rarity": 5,
+    "roles": [
+      "attacker",
+      "subAttacker",
+      "supporter"
+    ],
+    "avatarUrl": "https://enka.network/ui/UI_AvatarIcon_Danica.png",
+    "color": "#a855f7",
+    "accentColor": "#a855f7",
+    "availableActions": [
+      {
+        "id": "10000147-electro_n",
+        "name": "通常攻撃",
+        "shortName": "N",
+        "type": "normal",
+        "defaultDuration": 0.533,
+        "description": "通常攻撃\n最大4段の連続攻撃を行う。\n\n重撃\n継続的にスタミナを消費し、素早く連続で斬撃を繰り出す。\n重撃終了時、より強力な一撃を放つ。\n\n落下攻撃\n空中から落下し地面に衝撃を与える。経路上の敵を攻撃し、落下時に範囲ダメージを与える。",
+        "en": {
+          "name": "Normal Attack",
+          "description": "Normal Attack\nPerforms up to 4 consecutive strikes.\n\nCharged Attack\nDrains Stamina over time to perform continuous slashes.\nAt the end of the sequence, performs a more powerful slash.\n\nPlunging Attack\nPlunges from mid-air to strike the ground, damaging opponents along the path and dealing AoE DMG upon impact."
+        },
+        "normalHits": [
+          {
+            "duration": 0.533
+          },
+          {
+            "duration": 0.6
+          },
+          {
+            "duration": 0.867
+          },
+          {
+            "duration": 1.55
+          }
+        ]
+      },
+      {
+        "id": "10000147-electro_ca",
+        "name": "重撃",
+        "shortName": "C",
+        "type": "charged",
+        "defaultDuration": 1.8,
+        "description": "通常攻撃\n最大4段の連続攻撃を行う。\n\n重撃\n継続的にスタミナを消費し、素早く連続で斬撃を繰り出す。\n重撃終了時、より強力な一撃を放つ。\n\n落下攻撃\n空中から落下し地面に衝撃を与える。経路上の敵を攻撃し、落下時に範囲ダメージを与える。",
+        "en": {
+          "name": "Charged Attack",
+          "description": "Normal Attack\nPerforms up to 4 consecutive strikes.\n\nCharged Attack\nDrains Stamina over time to perform continuous slashes.\nAt the end of the sequence, performs a more powerful slash.\n\nPlunging Attack\nPlunges from mid-air to strike the ground, damaging opponents along the path and dealing AoE DMG upon impact."
+        }
+      },
+      {
+        "id": "10000147-electro_e",
+        "name": "元素スキル: 塵を払う錨",
+        "shortName": "E",
+        "type": "skill",
+        "startsSkillCooldown": true,
+        "cooldown": 18,
+        "effectDuration": 25,
+        "dataSource": {
+          "cooldown": "クールタイム",
+          "effectDuration": "「雷の錨」継続時間"
+        },
+        "defaultDuration": 0.733,
+        "description": "鎖と錨を振り回して周囲の敵に雷元素範囲ダメージを与え、侍女として欠かせない雷の錨を召喚する。\n雷の錨はチーム内の自身のキャラクターと共に移動し、ダニカがフィールド上にいるかどうかに応じて、異なる方法で戦闘をサポートする。\n・ダニカが待機中の場合、チーム内のフィールド上キャラクターの雷元素または氷元素攻撃が敵に命中した時、雷の錨が追加攻撃を行い、雷元素範囲ダメージを与える。この効果は1.5秒ごとに1回のみ発動可能。\n・ダニカがフィールド上にいる場合、ダニカの通常攻撃は雷の錨を振り回す攻撃に変わり、元素付与によって他の元素に変化しない雷元素ダメージを与える。この状態の時、重撃と落下攻撃は発動できない。\n\nまた、雷の錨が存在している間、フィールド上にいる他のチーム内キャラクターによる雷元素または氷元素攻撃が敵に命中した時、またはダニカが雷の錨を振り回す通常攻撃が敵に命中した時、ダニカは特殊な**塵払いの心得**を獲得する。\n塵払いの心得が上限に達した時、ダニカがフィールド上にいるかどうかに応じて、すべての塵払いの心得を消費して対応する特殊元素スキルを発動できる。\n・ダニカが待機中の場合、ダニカがフィールド上に登場する時に特殊元素スキル**護衛の意思**を発動して護衛シールドを展開し、ダニカは**「護衛の侍女」**状態に入る。\n・ダニカがフィールド上にいる場合、ダニカは特殊元素スキル**掃討の意思**を発動し、**「掃討の侍女」**状態に入る。\n\n雷の錨が存在する間は、再度元素スキルを発動しても、すでに存在している雷の錨の継続時間はリセットされない。",
+        "en": {
+          "name": "Elemental Skill: Scouring Anchor",
+          "description": "Swings her chain and anchor to deal AoE Electro DMG to nearby opponents and summon a Storm Anchor, an indispensable tool for any maid.\nThe Storm Anchor follows your own active character and assists in combat in different ways depending on whether or not Danica is on the field. If Danica is:\n·Off field: The Storm Anchor performs a coordinated attack that deals AoE Electro DMG when your active character's Electro or Cryo attacks hit an opponent. This effect can be triggered once every 1.5s;\n·On field: Danica uses the Storm Anchor for her Normal Attacks, dealing Electro DMG that cannot be overridden by any other elemental infusion. She cannot perform Charged or Plunging Attacks.\n\nAdditionally, Danica can accumulate the special resource **Will to Cleanse** while the Storm Anchor is present. She gains this resource when another active character in your party hits an opponent with an Electro or Cryo attack, or when her own Normal Attacks using the Storm Anchor hit an opponent.\nOnce Will to Cleanse reaches its maximum, Danica can consume all her Will to Cleanse to use a special Elemental Skill based on whether or not she is on the field. If Danica is:\n·Off field: Switching to Danica unleashes the special Elemental Skill **Will to Protect**, creating a Royal Aegis and causing her to enter **Maid: Royal Guard** form;\n·On field: Danica can use the special Elemental Skill **Will to Purge** and enter **Maid: Cleaner** form.\n\nUsing Danica's Elemental Skill again while her Storm Anchor is active will not refresh the existing Storm Anchor's duration."
+        }
+      },
+      {
+        "id": "10000147-electro_q",
+        "name": "元素爆発: 世祓いの威儀",
+        "shortName": "Q",
+        "type": "burst",
+        "startsBurstCooldown": true,
+        "cooldown": 18,
+        "effectDuration": 20,
+        "dataSource": {
+          "cooldown": "クールタイム",
+          "effectDuration": "強化効果継続時間"
+        },
+        "defaultDuration": 1.433,
+        "description": "女皇の側近としての作法をもって戦場を統べ、5段の連続攻撃でそれぞれ雷元素範囲ダメージを与える。\n\n輝映・星電導\n・1段目と5段目の攻撃は、追加で星電導反応ダメージとみなされる雷元素範囲ダメージを与える。\n・元素爆発を発動してから20秒間、ダニカが**「侍女」状態**にある場合、それぞれの状態に応じた強化効果を獲得する。\n「護衛の侍女」状態：チーム全員の攻撃力がアップする。アップ量はダニカの攻撃力を基準とする。\n「掃討の侍女」状態：ダニカの**塵払いの心得**を上限まで獲得し、特殊元素スキル**掃討の意思**の与えるダメージをアップさせる。\n「侍女」状態が解除されると、対応する強化効果も解除される。",
+        "en": {
+          "name": "Elemental Burst: Rite to Cleanse the World",
+          "description": "Takes command of the battlefield as befits the Tsaritsa's trusted retainer, unleashing 5 consecutive attacks that each deal AoE Electro DMG.\n\nRadiance: Stellar-Conduct:\n·The first and fifth attacks deal additional AoE Electro DMG that is considered Stellar-Conduct reaction DMG;\n·For 20s after using her Elemental Burst, Danica also gains additional enhancements while in an **Attendant Form**, depending on the form she is in. If Danica is in:\nMaid: Royal Guard form: Increases the ATK of all party members based on Danica's ATK;\nMaid: Cleaner form: Fills Danica's **Will to Cleanse** to its maximum and increases the DMG dealt by the special Elemental Skill **Will to Purge**.\nThe corresponding enhancements are removed when Danica leaves her Attendant Form."
+        }
+      },
+      {
+        "id": "10000147-electro_dash",
+        "name": "ダッシュ",
+        "shortName": "D",
+        "type": "dash",
+        "defaultDuration": 0.2,
+        "en": {
+          "name": "Sprint"
+        }
+      },
+      {
+        "id": "10000147-electro_jump",
+        "name": "ジャンプ",
+        "shortName": "J",
+        "type": "jump",
+        "defaultDuration": 0.55,
+        "en": {
+          "name": "Jump"
+        }
+      }
+    ],
+    "passiveEffects": [
+      {
+        "talentName": "古波の賛歌",
+        "talentSlot": 1,
+        "description": "雷の錨は、追加で周囲にいる敵の雷元素耐性-15%の効果を得る。 輝映・星電導：雷の錨の周囲にいる敵の雷元素耐性がさらに-15%、氷元素耐性-30%。",
+        "id": "10000147-electro_p1",
+        "name": "古波の賛歌",
+        "dataSource": {},
+        "en": {
+          "name": "Hymn of Ancient Waves",
+          "talentName": "Hymn of Ancient Waves",
+          "description": "The Storm Anchor also reduces nearby opponents' Electro RES by 15%.\nRadiance: Stellar-Conduct: Opponents near the Storm Anchor have their Electro RES reduced by an additional 15% and their Cryo RES reduced by 30%.",
+          "gcsimNote": "Not implemented in gcsim"
+        },
+        "timing": "conditional",
+        "gcsimTarget": false,
+        "gcsimNote": "gcsim が未実装"
+      },
+      {
+        "talentName": "掃除の時間",
+        "talentSlot": 2,
+        "description": "**掃討の意思**発動後、ダニカの攻撃速度+20%。さらに、雷の錨を振るう通常攻撃が敵に命中した時、追加で**塵払いの心得**を25獲得する。この効果は最大3層まで重ね掛け可能。 **護衛の意思**発動後、ダニカの攻撃力+20%。 上記の効果はそれぞれ対応する**「侍女」状態**が終了するまで継続する。",
+        "id": "10000147-electro_p2",
+        "name": "掃除の時間",
+        "dataSource": {},
+        "en": {
+          "name": "Time to Clean House",
+          "talentName": "Time to Clean House",
+          "description": "After using **Will to Purge**, Danica gains 20% ATK SPD, and her Normal Attacks using the Storm Anchor grant her an additional 25 **Will to Cleanse** when they hit an opponent. The above effects can stack up to 3 times.\nDanica gains 20% ATK after using **Will to Protect**.\nEach of these effects lasts until its corresponding **Attendant Form** ends.",
+          "gcsimNote": "Not implemented in gcsim"
+        },
+        "timing": "conditional",
+        "gcsimTarget": false,
+        "gcsimNote": "gcsim が未実装"
+      }
+    ],
+    "source": {
+      "genshinId": 10000147,
+      "frameSource": "推定（同じ武器種の 20 キャラの中央値。実測ではありません）"
+    },
+    "constellations": [
+      {
+        "level": 1,
+        "name": "氷の宮殿の侍女",
+        "description": "特殊元素スキル**掃討の意思**、または**護衛の意思**を発動した時、追加でダニカの元素エネルギーを20回復する。この効果は14秒ごとに1回のみ発動可能。 また、元素爆発**世祓いの威儀**を発動した後、**「掃討の侍女」**状態による強化効果は元の120%分アップする。また、**「護衛の侍女」**状態による強化効果は元の100%分アップする。",
+        "en": {
+          "name": "Service in the Frozen Palace",
+          "description": "Danica regenerates 20 Elemental Energy when she uses the special Elemental Skill **Will to Purge** or **Will to Protect**. This effect can be triggered once every 14s.\nAdditionally, using the Elemental Burst **Rite to Cleanse the World** increases the enhancements for **Maid: Cleaner** form by 120% and the enhancements for **Maid: Royal Guard** form by 100%."
+        }
+      },
+      {
+        "level": 2,
+        "name": "熱砂に佇む静寂",
+        "description": "戦闘状態に入るたび、ダニカは直ちに特殊元素スキル**護衛の意思**を発動できる。 この方法で特殊元素スキルを発動した後の6秒間、ダニカは「掃討命令」の効果を獲得する。効果期間中、ダニカの通常攻撃を長押しすると、特殊元素スキル**掃討の意思**を発動し、本来の150%分のダメージを与え、**「掃討の侍女」**状態に切り替わる。ダニカが退場する時、「掃討命令」効果は解除される。 上記効果は、雷の錨の継続時間以内に一度しか発動しない。 雷の錨を召喚する時、ダニカはさらに周囲のチーム全員に祝歌を10層付与する。 この効果を持つキャラクターが星電導反応ダメージを与える時、祝歌を1層消費して与えるダメージをアップする。ダメージアップ量はダニカの攻撃力の80%分に相当する。 また、ダニカが**「掃討の侍女」**状態で星電導反応ダメージを与える時、祝歌を最大2層消費して与えるダメージをアップできる。ダメージアップ量はダニカの攻撃力の500%分に相当する。 雷の錨の継続時間がリセットされた時、または通常攻撃の長押しで特殊元素スキル掃討の意思を発動した時、周囲のチーム全員が持つ祝歌の層数はリセットされる。",
+        "en": {
+          "name": "Stillness Amid Searing Sands",
+          "description": "Danica can immediately use the special Elemental Skill **Will to Protect** when she enters combat.\nDanica gains Cleansing Edict for 6s after using her special Elemental Skill in this way. For the duration, she can hold the Normal Attack button to use the special Elemental Skill **Will to Purge**, dealing 150% of its original DMG and switching to **Maid: Cleaner** form. Cleansing Edict is removed when Danica leaves the field.\nThe above effects will not be triggered again while Storm Anchor is active.\n\nDanica also grants 10 stacks of Raise a Chorus to all nearby party members when she summons Storm Anchor.\nCharacters with this effect consume 1 stack of Raise a Chorus when dealing Stellar-Conduct reaction DMG, increasing that DMG by an amount equal to 80% of Danica's ATK.\nAdditionally, Danica can consume up to 2 stacks of Raise a Chorus when she deals Stellar-Conduct reaction DMG in **Maid: Cleaner** form, increasing that DMG by an amount equal to 500% of her ATK.\nResetting Storm Anchor's duration or using the special Elemental Skill Will to Purge by holding the Normal Attack button resets the number of Raise a Chorus stacks held by all nearby party members."
+        }
+      },
+      {
+        "level": 3,
+        "name": "刃の森を巡る影",
+        "description": "元素爆発**世祓いの威儀**のスキルLv.+3。 最大Lv.15まで。",
+        "en": {
+          "name": "Shadow in a Forest of Blades",
+          "description": "Increases the Level of **Rite to Cleanse the World** by 3.\nMaximum upgrade level is 15."
+        }
+      },
+      {
+        "level": 4,
+        "name": "苦寒の地の加護",
+        "description": "護衛シールドに守られているフィールド上キャラクターが敵に星電導反応ダメージを与えた時、付近にいるチーム内の他キャラクターの元素エネルギーを3回復する。この効果は3.5秒ごとに1回のみ発動可能。 また、ダニカが**「掃討の侍女」**状態に入った時にも護衛シールドが展開され、この状態の終了時あるいは退場時まで継続する。",
+        "en": {
+          "name": "Shield in the Bitter Cold",
+          "description": "Other nearby party members regenerate 3 Elemental Energy when the active character protected by Royal Aegis deals Stellar-Conduct reaction DMG to an opponent. This effect can be triggered once every 3.5s.\nDanica also creates a Royal Aegis when she enters **Maid: Cleaner** form. This shield lasts until she leaves this form or leaves the field."
+        }
+      },
+      {
+        "level": 5,
+        "name": "不協和音の調停",
+        "description": "元素スキル**塵を払う錨**のスキルLv.+3。 最大Lv.15まで。",
+        "en": {
+          "name": "Mediation Amid Discord",
+          "description": "Increases the Level of **Scouring Anchor** by 3.\nMaximum upgrade level is 15."
+        }
+      },
+      {
+        "level": 6,
+        "name": "暁に目覚める星",
+        "description": "雷の錨が存在する時、付近にいるチーム内キャラクターが与える星電導反応ダメージは15%**向上**する。 また、ダニカの**「侍女」状態**が以下のように強化される。 ・「護衛の侍女」状態の時、ダニカの攻撃力1000につき、フィールド上にいるチーム内キャラクターが与える星電導反応ダメージ+10%、最大40%まで。 ・「掃討の侍女」状態の時、ダニカの攻撃力500につき、ダニカの特殊元素スキル**掃討の意思**の会心率+2.5%、会心ダメージ+25%。この方式でアップできる会心率は最大10%、会心ダメージは最大100%まで。 上記の強化効果は、ダニカが対応する「侍女」状態を解除するまで継続する。",
+        "en": {
+          "name": "The Star That Wakes Ere Dawn Breaks",
+          "description": "Nearby party members' Stellar-Conduct reaction DMG is **elevated** by 15% while the Storm Anchor is present.\nAdditionally, Danica's **Attendant Forms** gain the following enhancements:\nMaid: Royal Guard form: Increases the Stellar-Conduct reaction DMG dealt by the active party member by 10% for every 1000 ATK Danica has, up to a maximum increase of 40%;\nMaid: Cleaner form: Danica's special Elemental Skill **Will to Purge** gains 2.5% CRIT Rate and 25% CRIT DMG for every 500 ATK she has. These bonuses are capped at 10% CRIT Rate and 100% CRIT DMG.\nThese form-specific enhancements last until Danica leaves the corresponding Attendant Form."
+        }
+      }
+    ],
+    "en": {
+      "name": "Danica",
+      "frameSource": "Estimated (median of 20 characters with the same weapon type; not measured)"
+    },
+    "constellationEffects": [
+      {
+        "id": "10000147-electro_c1",
+        "level": 1,
+        "name": "氷の宮殿の侍女",
+        "description": "特殊元素スキル**掃討の意思**、または**護衛の意思**を発動した時、追加でダニカの元素エネルギーを20回復する。この効果は14秒ごとに1回のみ発動可能。 また、元素爆発**世祓いの威儀**を発動した後、**「掃討の侍女」**状態による強化効果は元の120%分アップする。また、**「護衛の侍女」**状態による強化効果は元の100%分アップする。",
+        "en": {
+          "name": "Service in the Frozen Palace",
+          "description": "Danica regenerates 20 Elemental Energy when she uses the special Elemental Skill **Will to Purge** or **Will to Protect**. This effect can be triggered once every 14s.\nAdditionally, using the Elemental Burst **Rite to Cleanse the World** increases the enhancements for **Maid: Cleaner** form by 120% and the enhancements for **Maid: Royal Guard** form by 100%.",
+          "gcsimNote": "Not implemented in gcsim"
+        },
+        "dataSource": {},
+        "timing": "conditional",
+        "gcsimTarget": false,
+        "gcsimNote": "gcsim が未実装"
+      },
+      {
+        "id": "10000147-electro_c2",
+        "level": 2,
+        "name": "熱砂に佇む静寂",
+        "duration": 25,
+        "description": "戦闘状態に入るたび、ダニカは直ちに特殊元素スキル**護衛の意思**を発動できる。 この方法で特殊元素スキルを発動した後の6秒間、ダニカは「掃討命令」の効果を獲得する。効果期間中、ダニカの通常攻撃を長押しすると、特殊元素スキル**掃討の意思**を発動し、本来の150%分のダメージを与え、**「掃討の侍女」**状態に切り替わる。ダニカが退場する時、「掃討命令」効果は解除される。 上記効果は、雷の錨の継続時間以内に一度しか発動しない。 雷の錨を召喚する時、ダニカはさらに周囲のチーム全員に祝歌を10層付与する。 この効果を持つキャラクターが星電導反応ダメージを与える時、祝歌を1層消費して与えるダメージをアップする。ダメージアップ量はダニカの攻撃力の80%分に相当する。 また、ダニカが**「掃討の侍女」**状態で星電導反応ダメージを与える時、祝歌を最大2層消費して与えるダメージをアップできる。ダメージアップ量はダニカの攻撃力の500%分に相当する。 雷の錨の継続時間がリセットされた時、または通常攻撃の長押しで特殊元素スキル掃討の意思を発動した時、周囲のチーム全員が持つ祝歌の層数はリセットされる。",
+        "en": {
+          "name": "Stillness Amid Searing Sands",
+          "description": "Danica can immediately use the special Elemental Skill **Will to Protect** when she enters combat.\nDanica gains Cleansing Edict for 6s after using her special Elemental Skill in this way. For the duration, she can hold the Normal Attack button to use the special Elemental Skill **Will to Purge**, dealing 150% of its original DMG and switching to **Maid: Cleaner** form. Cleansing Edict is removed when Danica leaves the field.\nThe above effects will not be triggered again while Storm Anchor is active.\n\nDanica also grants 10 stacks of Raise a Chorus to all nearby party members when she summons Storm Anchor.\nCharacters with this effect consume 1 stack of Raise a Chorus when dealing Stellar-Conduct reaction DMG, increasing that DMG by an amount equal to 80% of Danica's ATK.\nAdditionally, Danica can consume up to 2 stacks of Raise a Chorus when she deals Stellar-Conduct reaction DMG in **Maid: Cleaner** form, increasing that DMG by an amount equal to 500% of her ATK.\nResetting Storm Anchor's duration or using the special Elemental Skill Will to Purge by holding the Normal Attack button resets the number of Raise a Chorus stacks held by all nearby party members.",
+          "gcsimNote": "Not implemented in gcsim"
+        },
+        "dataSource": {
+          "duration": "アプリ側の分類（genshin-db の説明文）"
+        },
+        "timing": "conditional",
+        "gcsimTarget": false,
+        "gcsimNote": "gcsim が未実装"
+      },
+      {
+        "id": "10000147-electro_c6",
+        "level": 6,
+        "name": "暁に目覚める星",
+        "description": "雷の錨が存在する時、付近にいるチーム内キャラクターが与える星電導反応ダメージは15%**向上**する。 また、ダニカの**「侍女」状態**が以下のように強化される。 ・「護衛の侍女」状態の時、ダニカの攻撃力1000につき、フィールド上にいるチーム内キャラクターが与える星電導反応ダメージ+10%、最大40%まで。 ・「掃討の侍女」状態の時、ダニカの攻撃力500につき、ダニカの特殊元素スキル**掃討の意思**の会心率+2.5%、会心ダメージ+25%。この方式でアップできる会心率は最大10%、会心ダメージは最大100%まで。 上記の強化効果は、ダニカが対応する「侍女」状態を解除するまで継続する。",
+        "en": {
+          "name": "The Star That Wakes Ere Dawn Breaks",
+          "description": "Nearby party members' Stellar-Conduct reaction DMG is **elevated** by 15% while the Storm Anchor is present.\nAdditionally, Danica's **Attendant Forms** gain the following enhancements:\nMaid: Royal Guard form: Increases the Stellar-Conduct reaction DMG dealt by the active party member by 10% for every 1000 ATK Danica has, up to a maximum increase of 40%;\nMaid: Cleaner form: Danica's special Elemental Skill **Will to Purge** gains 2.5% CRIT Rate and 25% CRIT DMG for every 500 ATK she has. These bonuses are capped at 10% CRIT Rate and 100% CRIT DMG.\nThese form-specific enhancements last until Danica leaves the corresponding Attendant Form.",
+          "gcsimNote": "Not implemented in gcsim"
+        },
+        "dataSource": {},
+        "timing": "conditional",
+        "gcsimTarget": false,
+        "gcsimNote": "gcsim が未実装"
+      }
+    ]
+  },
+  {
     "id": "10000148-electro",
     "name": "アリョーシャ",
     "englishName": "Alyosha",
@@ -59639,6 +59948,316 @@
         "gcsimKeys": [
           "alyosha-c6-em"
         ]
+      }
+    ]
+  },
+  {
+    "id": "10000149-cryo",
+    "name": "アナスターシャ",
+    "englishName": "Anastasya",
+    "element": "cryo",
+    "weaponType": "bow",
+    "rarity": 5,
+    "roles": [
+      "attacker",
+      "subAttacker",
+      "supporter"
+    ],
+    "avatarUrl": "https://enka.network/ui/UI_AvatarIcon_Anastasya.png",
+    "color": "#06b6d4",
+    "accentColor": "#06b6d4",
+    "availableActions": [
+      {
+        "id": "10000149-cryo_n",
+        "name": "通常攻撃",
+        "shortName": "N",
+        "type": "normal",
+        "defaultDuration": 0.417,
+        "description": "通常攻撃\n最大5段の連続射撃を行う。\n\n重撃\nダメージがより高く、より精確な狙い撃ちを発動する。\n照準時、氷元素を矢先に凝集させ、氷元素の力に満ちた矢で敵に氷元素ダメージを与える。\n\n落下攻撃\n空中から矢の雨を放ち、凄まじいスピードで落下し地面に衝撃を与える。経路上の敵を攻撃し、落下時に範囲ダメージを与える。",
+        "en": {
+          "name": "Normal Attack",
+          "description": "Normal Attack\nPerforms up to 5 consecutive shots with a bow.\n\nCharged Attack\nPerforms a more precise Aimed Shot with increased DMG.\nWhile aiming, Cryo will accumulate on the arrowhead. A fully charged Cryo arrow will deal Cryo DMG.\n\nPlunging Attack\nFires off a shower of arrows in mid-air before falling and striking the ground, hitting opponents along the path and dealing AoE DMG upon impact."
+        },
+        "normalHits": [
+          {
+            "duration": 0.417
+          },
+          {
+            "duration": 0.433
+          },
+          {
+            "duration": 0.633
+          },
+          {
+            "duration": 1.117
+          }
+        ]
+      },
+      {
+        "id": "10000149-cryo_ca",
+        "name": "重撃",
+        "shortName": "C",
+        "type": "charged",
+        "defaultDuration": 1.6,
+        "description": "通常攻撃\n最大5段の連続射撃を行う。\n\n重撃\nダメージがより高く、より精確な狙い撃ちを発動する。\n照準時、氷元素を矢先に凝集させ、氷元素の力に満ちた矢で敵に氷元素ダメージを与える。\n\n落下攻撃\n空中から矢の雨を放ち、凄まじいスピードで落下し地面に衝撃を与える。経路上の敵を攻撃し、落下時に範囲ダメージを与える。",
+        "en": {
+          "name": "Charged Attack",
+          "description": "Normal Attack\nPerforms up to 5 consecutive shots with a bow.\n\nCharged Attack\nPerforms a more precise Aimed Shot with increased DMG.\nWhile aiming, Cryo will accumulate on the arrowhead. A fully charged Cryo arrow will deal Cryo DMG.\n\nPlunging Attack\nFires off a shower of arrows in mid-air before falling and striking the ground, hitting opponents along the path and dealing AoE DMG upon impact."
+        }
+      },
+      {
+        "id": "10000149-cryo_e",
+        "name": "元素スキル: 極星の聖裁",
+        "shortName": "E",
+        "type": "skill",
+        "startsSkillCooldown": true,
+        "cooldown": 15,
+        "effectDuration": 20,
+        "dataSource": {
+          "cooldown": "クールタイム",
+          "effectDuration": "蒼星の聖冠の継続時間"
+        },
+        "defaultDuration": 0.55,
+        "description": "「超越」の本質を明らかにし、氷元素範囲ダメージを与える。一回押しと長押しではそれぞれ異なる方法で力を解放し、異なる**加護**をもたらす。\n\n一回押し\n「慈愛」の加護をもたらし、王宮に伝わる蒼星の聖冠をかぶる。\n蒼星の聖冠はフィールド上キャラクターと共に移動し、2秒ごとに周囲の敵に氷元素範囲ダメージを2回与える。\n**輝映・星閃**：蒼星の聖冠が攻撃時に与える2回目のダメージが、対応する星反応ダメージとみなされる氷元素範囲ダメージへと変化する。\n\n長押し\n「栄光」の加護をもたらし、王宮に伝わる見事な槍術を披露する。\nこの状態の時、アナスターシャの通常攻撃は聖なる槍・ドルゴメルノエによる最大5段の連続攻撃に変化し、元素付与によって他の元素に変化しない氷元素範囲ダメージを与えるようになる。この間、重撃は行えない。また、アナスターシャの中断耐性がアップし、水面を移動できるようになる。\n輝映・星閃：聖なる槍による通常攻撃時、各段の攻撃で与える最後のダメージが、対応する星反応ダメージとみなされる氷元素範囲ダメージへと変化する。",
+        "en": {
+          "name": "Elemental Skill: Polestar's Divine Judgment",
+          "description": "Reveals the true nature of Transcendence, dealing AoE Cryo DMG and unleashing her power in different ways and gaining different **Blessings** depending on whether the skill is tapped or held.\n\nTap\nGains the Blessing of Love and summons the Palestar Crown, an heirloom of the imperial court.\nThe Palestar Crown follows the active character and deals 2 instances of AoE Cryo DMG to nearby opponents every 2s.\n**Radiance: Stellar Glimmer**: The second instance of DMG dealt by each Palestar Crown attack becomes AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.\n\nHold\nGains the Blessing of Honor and demonstrates the consummate skill at arms passed down by the imperial court.\nIn this mode, Anastasya's Normal Attacks are replaced by a sequence of up to 5 attacks with the Blessed Spear: Dolgomernoye, dealing AoE Cryo DMG that cannot be overridden by other Elemental Infusions. She cannot perform Charged Attacks in this mode, and gains increased interruption resistance along with the ability to move over water.\nRadiance: Stellar Glimmer: The final instance of DMG from each Normal Attack performed with the Blessed Spear becomes AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction."
+        }
+      },
+      {
+        "id": "10000149-cryo_q",
+        "name": "元素爆発: 新世界へ",
+        "shortName": "Q",
+        "type": "burst",
+        "startsBurstCooldown": true,
+        "cooldown": 18,
+        "effectDuration": 20,
+        "dataSource": {
+          "cooldown": "クールタイム",
+          "effectDuration": "「新世界へ」継続時間"
+        },
+        "defaultDuration": 1.583,
+        "description": "アナスターシャが受けている**加護**に応じた元素爆発を発動でき、異なる方法で**封印**の力を扱う。\n\n新世界へ\n「慈愛」の加護を受けている時に発動できる。氷元素範囲ダメージを与え、蒼星の聖冠の継続時間カウントダウンを一時停止させる。\nその間、チーム内の付近にいるキャラクターが与える星反応ダメージがアップする。さらに、蒼星の聖冠が攻撃する時、星電導反応ダメージと見なされる氷元素範囲ダメージを追加で1回与える。また、アナスターシャは待機中に切り替わる時、自身を封印する。封印終了時、特殊な解放元素スキル**蒼星の聖勅・凱旋**を発動できる。\n\n明けゆく極夜\n「栄光」の加護を受けている時に発動できる。聖なる槍の力を解放し、星電導反応ダメージと見なされる氷元素範囲ダメージを与え、加護の継続時間カウントダウンを一時停止させる。\nまた、アナスターシャはチーム内の最大3名の他のキャラクターを封印する。封印終了時は、特殊な解放元素スキル**蒼星の聖勅・殲滅**を発動できる。\n\n輝映・星閃：上記のすべての星電導反応ダメージが、対応する星反応ダメージと見なされる氷元素範囲ダメージを与えるよう変化する。",
+        "en": {
+          "name": "Elemental Burst: To the New World",
+          "description": "Anastasya's current **Blessing** determines which Elemental Burst she can use and how she wields the power of **Sealing**.\n\nTo the New World\nCan be used while Anastasya holds the Blessing of Love. Deals AoE Cryo DMG and pauses the Palestar Crown's duration timer.\nDuring this time, all nearby party members deal increased Stellar Glimmer reaction DMG, and the Palestar Crown deals 1 additional instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG with each attack. Anastasya also Seals herself when she switches off-field during this time. When her Sealed state ends, she can use the special Unsealing Elemental Skill **Palestar Edict: Triumph**.\n\nThe Evernight Yields to Dawn\nCan be used while Anastasya holds the Blessing of Honor. Unleashes the power of the Blessed Spear, dealing AoE Cryo DMG considered Stellar-Conduct reaction DMG, and pauses the Blessing's duration timer.\nAnastasya also Seals up to 3 other party members. When the Sealed state ends, Anastasya can use the special Unsealing Elemental Skill **Palestar Edict: Doom**.\n\nRadiance: Stellar Glimmer: All Stellar-Conduct reaction DMG described above is instead dealt as AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction."
+        }
+      },
+      {
+        "id": "10000149-cryo_dash",
+        "name": "ダッシュ",
+        "shortName": "D",
+        "type": "dash",
+        "defaultDuration": 0.2,
+        "en": {
+          "name": "Sprint"
+        }
+      },
+      {
+        "id": "10000149-cryo_jump",
+        "name": "ジャンプ",
+        "shortName": "J",
+        "type": "jump",
+        "defaultDuration": 0.55,
+        "en": {
+          "name": "Jump"
+        }
+      }
+    ],
+    "passiveEffects": [
+      {
+        "talentName": "煌夜の威厳",
+        "talentSlot": 1,
+        "description": "アナスターシャが元素スキル極星の聖裁を発動した後、チームの全員が継続時間20秒の勲功を獲得し、会心ダメージ+12%。 チーム内のキャラクターが**「封印」**された時、および「封印」終了後の8秒間、そのキャラクターが所持している勲功は、「封印」されていないキャラクターに一時的に均等に分配される。",
+        "id": "10000149-cryo_p1_1",
+        "name": "煌夜の威厳 (20秒)",
+        "duration": 20,
+        "dataSource": {
+          "duration": "継続時間20秒"
+        },
+        "en": {
+          "name": "The Radiant Reign of Night (20s)",
+          "talentName": "The Radiant Reign of Night",
+          "description": "All party members gain Accolades for 20s after Anastasya uses her Elemental Skill Polestar's Divine Judgment, increasing their CRIT DMG by 12%.\nWhen a party member is **Sealed**, their Accolades are temporarily divided equally among party members who are not Sealed until 8s after that character's Sealed state ends.",
+          "gcsimNote": "Not implemented in gcsim"
+        },
+        "timing": "conditional",
+        "gcsimTarget": false,
+        "gcsimNote": "gcsim が未実装"
+      },
+      {
+        "talentName": "煌夜の威厳",
+        "talentSlot": 1,
+        "description": "アナスターシャが元素スキル極星の聖裁を発動した後、チームの全員が継続時間20秒の勲功を獲得し、会心ダメージ+12%。 チーム内のキャラクターが**「封印」**された時、および「封印」終了後の8秒間、そのキャラクターが所持している勲功は、「封印」されていないキャラクターに一時的に均等に分配される。",
+        "id": "10000149-cryo_p1_2",
+        "name": "煌夜の威厳 (8秒)",
+        "duration": 8,
+        "dataSource": {
+          "duration": "8秒間"
+        },
+        "en": {
+          "name": "The Radiant Reign of Night (8s)",
+          "talentName": "The Radiant Reign of Night",
+          "description": "All party members gain Accolades for 20s after Anastasya uses her Elemental Skill Polestar's Divine Judgment, increasing their CRIT DMG by 12%.\nWhen a party member is **Sealed**, their Accolades are temporarily divided equally among party members who are not Sealed until 8s after that character's Sealed state ends.",
+          "gcsimNote": "Not implemented in gcsim"
+        },
+        "timing": "conditional",
+        "gcsimTarget": false,
+        "gcsimNote": "gcsim が未実装"
+      },
+      {
+        "talentName": "果たすべき追悼",
+        "talentSlot": 2,
+        "description": "アナスターシャがチームにいる時、チーム内のキャラクターが起こす星反応はそれぞれ以下の効果を獲得する。 ・星電導反応：極星フィールドがバフ効果を与えるたびに、その効果をアップさせる。また、スターライトプリズムを生成する際にも、極星フィールドに直ちにバフ効果を1回発生させる。 ・星拡散反応：星の嵐と流星の嵐は生成された時点でLv.2にアップする。この効果は1秒ごとに1回のみ発動可能。また、星拡散反応の基礎反応係数が10%アップする。",
+        "cooldown": 1,
+        "id": "10000149-cryo_p2",
+        "name": "果たすべき追悼",
+        "dataSource": {
+          "cooldown": "1秒ごとに1回"
+        },
+        "en": {
+          "name": "Lament for the Lost",
+          "talentName": "Lament for the Lost",
+          "description": "While Anastasya is in the party, Stellar Glimmer reactions triggered by any party member gain the following effects:\n·Stellar-Conduct: The Polestar Field will be further enhanced each time it grants a buff, and creating a Starlight Prism will cause the Field to generate a buff instantly;\n·Stellar Swirl: Newly created Stellar Vortices and Wandering Vortices are also immediately raised to Level 2. This level increase can trigger once every 1s. Stellar Swirl's base reaction multiplier is increased by 10%.",
+          "gcsimNote": "Not implemented in gcsim"
+        },
+        "timing": "conditional",
+        "gcsimTarget": false,
+        "gcsimNote": "gcsim が未実装"
+      }
+    ],
+    "source": {
+      "genshinId": 10000149,
+      "frameSource": "推定（同じ武器種の 21 キャラの中央値。実測ではありません）"
+    },
+    "constellations": [
+      {
+        "level": 1,
+        "name": "往年へ いまだ消えざる心へ",
+        "description": "固有天賦**煌夜の威厳**が強化される。勲功により元素タイプが氷元素のキャラクターの攻撃力がさらに+15%、その他元素タイプのキャラクターの元素熟知がさらに+60。 また、キャラクターが**「封印」**された時、勲功を均等に分配しても、分配元の勲功も消失しなくなる。アナスターシャが元素爆発「新世界へ」を発動して自身を封印した時、他のキャラクターに分配される勲功が本来の300%になる。",
+        "en": {
+          "name": "To Years Past, To Hearts Still Alight",
+          "description": "The Ascension Passive **The Radiant Reign of Night** is enhanced: Accolades also increase the ATK of Cryo characters by 15% and the Elemental Mastery of characters of other Elemental Types by 60.\nAdditionally, when a character is **Sealed**, the equal division of Accolades will not cause the sharing characters' Accolades to be dispelled. When Anastasya is Sealed, the Accolades split equally between each of the other characters will provide 300% of their original bonuses."
+        }
+      },
+      {
+        "level": 2,
+        "name": "厳冬へ 共に苦寒を味わう者へ",
+        "description": "元素スキル極星の聖裁を発動した後、アナスターシャの受けている加護に応じて、それぞれ以下の効果を獲得する。 ・「慈愛」：チーム内の付近にいるキャラクターが与える星反応ダメージの会心ダメージ+50%、継続時間30秒。 ・「栄光」：アナスターシャの通常攻撃、元素爆発明けゆく極夜、解放元素スキル**蒼星の聖勅・殲滅**が本来の130%のダメージを与えるようになる。継続時間15秒。 さらに、チーム内の付近にいるキャラクターの与える星反応ダメージが5%**向上**する。",
+        "en": {
+          "name": "To Winter, All Who Taste Its Bite",
+          "description": "After Anastasya uses her Elemental Skill, Polestar's Divine Judgment, the following effects apply based on her current Blessing:\n·Love: The CRIT DMG of Stellar Glimmer Reaction DMG dealt by all nearby party members is increased by 50% for 30s;\n·Honor: DMG dealt by Anastasya's Normal Attacks, Elemental Burst The Evernight Yields to Dawn, and special Unsealing Elemental Skill **Palestar Edict: Doom** is increased to 130% of the original for 15s.\n\nAdditionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is **Elevated** by 5%."
+        }
+      },
+      {
+        "level": 3,
+        "name": "白夜よ 死難の傷を燃やし照らせ",
+        "description": "元素爆発**新世界へ**のスキルLv.+3。 最大Lv.15まで。",
+        "en": {
+          "name": "To White Nights, Set Our Grief Afire",
+          "description": "Increases the Level of the Elemental Burst **To the New World** by 3.\nMaximum upgrade level is 15."
+        }
+      },
+      {
+        "level": 4,
+        "name": "圧制者に 反抗の歌を捧げ給え",
+        "description": "**勲功******が強化され、会心ダメージ、攻撃力、および元素熟知のアップ効果が本来の130%になる。",
+        "en": {
+          "name": "To Tyrants, Sing The Rebel's Choir",
+          "description": "Enhances **Accolades******, increasing CRIT DMG, ATK, and Elemental Mastery bonuses to 130% of their original values."
+        }
+      },
+      {
+        "level": 5,
+        "name": "進軍せよ 朽ちた全てを灰と化せ",
+        "description": "元素スキル**極星の聖裁**のスキルLv.+3。 最大Lv.15まで。",
+        "en": {
+          "name": "March On, Till Rot's Last Ember Dies",
+          "description": "Increases the Level of **Polestar's Divine Judgment** by 3.\nMaximum upgrade level is 15."
+        }
+      },
+      {
+        "level": 6,
+        "name": "仰ぎ見よ 無垢なる黎明の時が来た",
+        "description": "元素スキル極星の聖裁を発動した後、アナスターシャの受けている加護に応じて、それぞれ以下の効果を獲得する。 ・「慈愛」：次に他のキャラクターをフィールド上に切り替えた時、**蒼星の聖勅・凱旋**と同等の効果を1回発動し、本来の200%のダメージを与える。また、チーム内の付近にいるキャラクターの与える星反応ダメージが10%向上する。 ・「栄光」：次に元素スキルを一回押しした時、**蒼星の聖勅・殲滅**の3段目の攻撃と同等の効果を1回発動し、本来の250%のダメージを与える。他のキャラクターが**「封印」**されていない場合、アナスターシャの今回の攻撃は、チーム全員の**勲功**を所持しているものとみなされる。チーム内の他キャラクターの「封印」状態が終了する時、この効果はクリアされる。また、アナスターシャが与える星反応ダメージが20%**向上**する。 上記効果は30秒継続し、15秒ごとに1回のみ発動可能。",
+        "en": {
+          "name": "Look Up, a Dawn Unstained Shall Rise",
+          "description": "After Anastasya uses her Elemental Skill, Polestar's Divine Judgment, the following effects apply based on her current Blessing:\n·Love: The next time another character is switched onto the field, an effect equivalent to **Palestar Edict: Triumph** will be triggered, dealing 200% of its original DMG. Additionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is Elevated by 10%;\n·Honor: The next time the Elemental Skill is tapped, an effect equivalent to the third attack of **Palestar Edict: Doom** will be triggered, dealing 250% of its original DMG. If the other party members are not **Sealed**, Anastasya is considered to possess the **Accolades** of all party members for this attack. The above effects are removed when other party members' Sealed status ends. Additionally, Stellar Glimmer Reaction DMG dealt by Anastasya is **Elevated** by 20%.\n\nThe above effects last for 30s and can be triggered once every 15s."
+        }
+      }
+    ],
+    "en": {
+      "name": "Anastasya",
+      "frameSource": "Estimated (median of 21 characters with the same weapon type; not measured)"
+    },
+    "constellationEffects": [
+      {
+        "id": "10000149-cryo_c1",
+        "level": 1,
+        "name": "往年へ いまだ消えざる心へ",
+        "description": "固有天賦**煌夜の威厳**が強化される。勲功により元素タイプが氷元素のキャラクターの攻撃力がさらに+15%、その他元素タイプのキャラクターの元素熟知がさらに+60。 また、キャラクターが**「封印」**された時、勲功を均等に分配しても、分配元の勲功も消失しなくなる。アナスターシャが元素爆発「新世界へ」を発動して自身を封印した時、他のキャラクターに分配される勲功が本来の300%になる。",
+        "en": {
+          "name": "To Years Past, To Hearts Still Alight",
+          "description": "The Ascension Passive **The Radiant Reign of Night** is enhanced: Accolades also increase the ATK of Cryo characters by 15% and the Elemental Mastery of characters of other Elemental Types by 60.\nAdditionally, when a character is **Sealed**, the equal division of Accolades will not cause the sharing characters' Accolades to be dispelled. When Anastasya is Sealed, the Accolades split equally between each of the other characters will provide 300% of their original bonuses.",
+          "gcsimNote": "Not implemented in gcsim"
+        },
+        "dataSource": {},
+        "timing": "conditional",
+        "gcsimTarget": false,
+        "gcsimNote": "gcsim が未実装"
+      },
+      {
+        "id": "10000149-cryo_c2",
+        "level": 2,
+        "name": "厳冬へ 共に苦寒を味わう者へ",
+        "duration": 30,
+        "description": "元素スキル極星の聖裁を発動した後、アナスターシャの受けている加護に応じて、それぞれ以下の効果を獲得する。 ・「慈愛」：チーム内の付近にいるキャラクターが与える星反応ダメージの会心ダメージ+50%、継続時間30秒。 ・「栄光」：アナスターシャの通常攻撃、元素爆発明けゆく極夜、解放元素スキル**蒼星の聖勅・殲滅**が本来の130%のダメージを与えるようになる。継続時間15秒。 さらに、チーム内の付近にいるキャラクターの与える星反応ダメージが5%**向上**する。",
+        "en": {
+          "name": "To Winter, All Who Taste Its Bite",
+          "description": "After Anastasya uses her Elemental Skill, Polestar's Divine Judgment, the following effects apply based on her current Blessing:\n·Love: The CRIT DMG of Stellar Glimmer Reaction DMG dealt by all nearby party members is increased by 50% for 30s;\n·Honor: DMG dealt by Anastasya's Normal Attacks, Elemental Burst The Evernight Yields to Dawn, and special Unsealing Elemental Skill **Palestar Edict: Doom** is increased to 130% of the original for 15s.\n\nAdditionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is **Elevated** by 5%.",
+          "gcsimNote": "Not implemented in gcsim"
+        },
+        "dataSource": {
+          "duration": "アプリ側の分類（genshin-db の説明文）"
+        },
+        "timing": "conditional",
+        "gcsimTarget": false,
+        "gcsimNote": "gcsim が未実装"
+      },
+      {
+        "id": "10000149-cryo_c4",
+        "level": 4,
+        "name": "圧制者に 反抗の歌を捧げ給え",
+        "description": "**勲功******が強化され、会心ダメージ、攻撃力、および元素熟知のアップ効果が本来の130%になる。",
+        "en": {
+          "name": "To Tyrants, Sing The Rebel's Choir",
+          "description": "Enhances **Accolades******, increasing CRIT DMG, ATK, and Elemental Mastery bonuses to 130% of their original values.",
+          "gcsimNote": "Not implemented in gcsim"
+        },
+        "dataSource": {},
+        "timing": "conditional",
+        "gcsimTarget": false,
+        "gcsimNote": "gcsim が未実装"
+      },
+      {
+        "id": "10000149-cryo_c6",
+        "level": 6,
+        "name": "仰ぎ見よ 無垢なる黎明の時が来た",
+        "duration": 30,
+        "cooldown": 15,
+        "description": "元素スキル極星の聖裁を発動した後、アナスターシャの受けている加護に応じて、それぞれ以下の効果を獲得する。 ・「慈愛」：次に他のキャラクターをフィールド上に切り替えた時、**蒼星の聖勅・凱旋**と同等の効果を1回発動し、本来の200%のダメージを与える。また、チーム内の付近にいるキャラクターの与える星反応ダメージが10%向上する。 ・「栄光」：次に元素スキルを一回押しした時、**蒼星の聖勅・殲滅**の3段目の攻撃と同等の効果を1回発動し、本来の250%のダメージを与える。他のキャラクターが**「封印」**されていない場合、アナスターシャの今回の攻撃は、チーム全員の**勲功**を所持しているものとみなされる。チーム内の他キャラクターの「封印」状態が終了する時、この効果はクリアされる。また、アナスターシャが与える星反応ダメージが20%**向上**する。 上記効果は30秒継続し、15秒ごとに1回のみ発動可能。",
+        "en": {
+          "name": "Look Up, a Dawn Unstained Shall Rise",
+          "description": "After Anastasya uses her Elemental Skill, Polestar's Divine Judgment, the following effects apply based on her current Blessing:\n·Love: The next time another character is switched onto the field, an effect equivalent to **Palestar Edict: Triumph** will be triggered, dealing 200% of its original DMG. Additionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is Elevated by 10%;\n·Honor: The next time the Elemental Skill is tapped, an effect equivalent to the third attack of **Palestar Edict: Doom** will be triggered, dealing 250% of its original DMG. If the other party members are not **Sealed**, Anastasya is considered to possess the **Accolades** of all party members for this attack. The above effects are removed when other party members' Sealed status ends. Additionally, Stellar Glimmer Reaction DMG dealt by Anastasya is **Elevated** by 20%.\n\nThe above effects last for 30s and can be triggered once every 15s.",
+          "gcsimNote": "Not implemented in gcsim"
+        },
+        "dataSource": {
+          "duration": "アプリ側の分類（genshin-db の説明文）",
+          "cooldown": "アプリ側の分類（genshin-db の説明文）"
+        },
+        "timing": "conditional",
+        "gcsimTarget": false,
+        "gcsimNote": "gcsim が未実装"
       }
     ]
   },

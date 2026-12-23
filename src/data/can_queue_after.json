@@ -1,6 +1,6 @@
 {
- "gcsimCommit": "346047506e6499fcf4971c62d6428d54a6e22192",
- "generatedAt": "2026-12-14T11:11:05.107Z",
+ "gcsimCommit": "f562f01bdb2e4caadcf0ce70faf0a0a03aa79a3b",
+ "generatedAt": "2026-12-23T09:46:30.504Z",
  "entries": {
   "10000002-cryo_e": 30,
   "10000002-cryo_q": 113,
@@ -248,6 +248,8 @@
   "10000127-geo_q": 62,
   "10000128-anemo_e": 52,
   "10000128-anemo_q": 136,
+  "10000130-geo_e": 13,
+  "10000130-geo_q": 95,
   "10000131-pyro_e": 31,
   "10000131-pyro_q": 113,
   "10000132-anemo_e": 29,

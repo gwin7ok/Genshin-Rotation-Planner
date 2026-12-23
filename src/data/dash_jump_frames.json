@@ -1,6 +1,6 @@
 {
- "gcsimCommit": "346047506e6499fcf4971c62d6428d54a6e22192",
- "generatedAt": "2026-12-14T11:11:08.805Z",
+ "gcsimCommit": "f562f01bdb2e4caadcf0ce70faf0a0a03aa79a3b",
+ "generatedAt": "2026-12-23T09:46:25.279Z",
  "entries": {
   "10000002-cryo": {
    "dash": 35,
@@ -493,6 +493,10 @@
   "10000128-anemo": {
    "dash": 19,
    "jump": 28
+  },
+  "10000130-geo": {
+   "dash": 20,
+   "jump": 31
   },
   "10000131-pyro": {
    "dash": 22,

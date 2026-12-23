@@ -1,6 +1,6 @@
 # gcsim key dictionary diff (compared with the previous build)
 
-Generated: 2026-12-14 / gcsim commit 3460475
+Generated: 2026-12-23 / gcsim commit f562f01
 
 Added keys 0 (in coverage scope = effects in categories skill / burst / character / attack: 0) / removed keys 0 (in scope: 0)
 

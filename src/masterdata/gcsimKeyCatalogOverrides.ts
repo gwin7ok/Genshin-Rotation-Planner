@@ -92,6 +92,11 @@ export const KEY_OVERRIDES: Record<string, KeyOverride> = {
   'vodyanitsa-skill-cryo': o('ヴォジャニーツァ 元素スキル: 氷元素耐性ダウン', { nameEn: 'Vodyanitsa Elemental Skill: Cryo RES Down' }),
   'vodyanitsa-skill-hydro': o('ヴォジャニーツァ 元素スキル: 水元素耐性ダウン', { nameEn: 'Vodyanitsa Elemental Skill: Hydro RES Down' }),
 
+  // --- リンネア ---------------------------------------------------------------
+  'linnea-super-power': o('リンネア 元素スキル「ルミのやっふー作戦」: 超級パワー（ルミ）', { nameEn: 'Linnea Elemental Skill: Super Power (Lumi)' }),
+  'linnea-standard-power': o('リンネア 元素スキル「ルミのやっふー作戦」: 標準パワー（ルミ）', { nameEn: 'Linnea Elemental Skill: Standard Power (Lumi)' }),
+  'linnea-skill-recast': o('リンネア 元素スキル: 再発動受付', { nameEn: 'Linnea Elemental Skill: Recast Window' }),
+
   // --- 武器 -------------------------------------------------------------------
   'a-thousand-floating-dreams': o('千夜に浮かぶ夢: 元素熟知（自身）'),
   'a-thousand-floating-dreams-party-*': o('千夜に浮かぶ夢: パーティの元素バフ'),

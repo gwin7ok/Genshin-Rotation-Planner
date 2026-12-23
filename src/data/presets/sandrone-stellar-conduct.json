@@ -589,7 +589,7 @@
   "totalDuration": 24.9,
   "switchDelay": 0.5,
   "reactions": {
-    "gcsimVersion": "v2.51.0",
+    "gcsimVersion": "v2.52.1",
     "rows": [
       {
         "kind": "stellarconduct",

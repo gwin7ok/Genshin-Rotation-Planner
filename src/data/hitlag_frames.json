@@ -1,6 +1,6 @@
 {
- "gcsimCommit": "346047506e6499fcf4971c62d6428d54a6e22192",
- "generatedAt": "2026-12-14T11:23:24.549Z",
+ "gcsimCommit": "f562f01bdb2e4caadcf0ce70faf0a0a03aa79a3b",
+ "generatedAt": "2026-12-23T10:04:19.791Z",
  "excludedNext": [
   "10000057-geo_ca|dash",
   "10000057-geo_ca|jump",
@@ -4686,6 +4686,54 @@
    {
     "with": 10,
     "without": 6
+   }
+  ],
+  "10000130-geo_e": {
+   "with": 0,
+   "without": 0
+  },
+  "10000130-geo_q": {
+   "with": 0,
+   "without": 0
+  },
+  "10000130-geo_n": [
+   {
+    "with": 0,
+    "without": 0,
+    "afterSkill": {
+     "with": -5,
+     "without": -5,
+     "byNext": {
+      "skill": {
+       "with": 1,
+       "without": 1
+      },
+      "burst": {
+       "with": 0,
+       "without": 0
+      },
+      "dash": {
+       "with": -1,
+       "without": -1
+      },
+      "jump": {
+       "with": -1,
+       "without": -1
+      },
+      "swap": {
+       "with": -2,
+       "without": -2
+      }
+     }
+    }
+   },
+   {
+    "with": 0,
+    "without": 0
+   },
+   {
+    "with": 0,
+    "without": 0
    }
   ],
   "10000131-pyro_e": {

@@ -1,6 +1,6 @@
 {
   "$comment": "gcsim のキーの別名の組（同じキャラ・武器・聖遺物を指す名前）。scripts/build-key-aliases.ts が、gcsim の pkg/shortcut から作る。",
-  "gcsimCommit": "346047506e6499fcf4971c62d6428d54a6e22192",
+  "gcsimCommit": "f562f01bdb2e4caadcf0ce70faf0a0a03aa79a3b",
   "characters": [
     ["alhaitham","haitham"],
     ["amy","fischl","fish"],

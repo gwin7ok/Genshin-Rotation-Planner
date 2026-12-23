@@ -841,17 +841,22 @@ const ACTION_MODES: Record<string, ActionModeEntry[]> = {
       source: 'kachina/skill.go: startTwirly（EnterBlessing(60)。一回押しは queueIndependent(143)、independent は 118f ごと・夜魂値 10 消費）、recastTwirlyWithHold（降りると 30f 後に独立）。attack.go: mountedAttack（consumeTwirlyPoints(10)、mountedFrames）。consumeTwirlyPoints: 0 以下で endTwirly。burst.go: C2 は GeneratePoints(20)、モードが無ければ startTwirlyWithPoints(20, false)。wiki: 乗っている間は約 1 秒ごとに夜魂値 10 を消費',
     },
   }],
-  // リンネア（issue #36。gcsim PR #2596・未マージ・未検証）: E の後 0.6 秒（36f）の間の E が再発動（CT なし。E のたびに 0.6 秒に更新）。3 回目の再発動で、ルミが大技（万鈞砕）を出して標準の力になる。
-  // E の CT（18 秒）は最初の E で始まる（1f 後）。ルミの存在時間 25 秒は、スキルの効果バー（genshin-db）のまま
+  // リンネア（gcsim v2.52.1 正式対応）: E の後 0.8 秒（48f）の間の E が再発動（CT なし。E のたびに 0.8 秒に更新）。4 回目の再発動で、ルミが大技（万鈞砕: 124f）を出して標準の力になる。
+  // E の CT（18 秒）は再発動受付終了または大技の 30f 後。ルミの存在時間 25 秒は、スキルの効果バー（genshin-db）のまま
   '10000130-geo': [{
     action: 'e',
     keepEffectDuration: true,
-    mode: windowMode('ルミの再発動の受付', 0, 36, 'ends', {
-      frames: [{ total: 10, cancels: {}, source: 'skill.go:skillRecastFrames（InitAbilSlice(10)。未検証）' }],
-      maxUses: 3,
-      refreshFrames: [36, 36, 36],
+    mode: windowMode('ルミの再発動の受付', 0, 48, 'ends', {
+      frames: [
+        { total: 44, cancels: { skill: 16, attack: 16, burst: 15, jump: 14, walk: 32, dash: 14, swap: 13 }, source: 'linnea/skill.go:skillRecastFrames' },
+        { total: 44, cancels: { skill: 16, attack: 16, burst: 15, jump: 14, walk: 32, dash: 14, swap: 13 }, source: 'linnea/skill.go:skillRecastFrames' },
+        { total: 44, cancels: { skill: 16, attack: 16, burst: 15, jump: 14, walk: 32, dash: 14, swap: 13 }, source: 'linnea/skill.go:skillRecastFrames' },
+        { total: 124, cancels: { dash: 70, jump: 70, walk: 107 }, source: 'linnea/skill.go:skillMillionFrames' },
+      ],
+      maxUses: 4,
+      refreshFrames: [48, 48, 48, 48],
       endsOnLast: true,
-    }, 'linnea/skill.go: AddStatus(skillRecastKey, 0.6*60, true)（E のたびに更新）、recastCount == 3 で DeleteStatus して大技。SetCDWithDelay(skill, 18*60, 1)', { noBar: false, keepEffectBar: true }),
+    }, 'linnea/skill.go: AddStatus(skillRecastKey, 0.8*60, true)（E のたびに更新）、recastCount == 4 で DeleteStatus して大技（skillMillionFrames）。SetCDWithDelay(skill, 18*60, 30)', { noBar: false, keepEffectBar: true }),
   }],
   // ローエン（issue #36。gcsim に実装なし。wiki: 掟破りの奇兵）: 奇策（E の発動から 13 秒。CT 18 秒）。この間の E は魂を穿つ痛み（特殊元素スキル。愉悦が 100 のとき使え、全部消費。CT なし。1 回の奇策で 3 回まで）。
   // 愉悦: 奇策の間の通常攻撃・重撃が命中するたびに +17（命中数: N1 = 1・N2 = 1・N3 = 3・N4 = 1・N5 = 2。重撃 = 3 ヒットと見なす。wiki: 通常 6 ヒット、または重撃ループ 2 回で上限）。元素爆発で奇策が 1.65 秒延びる。交代で終わる。

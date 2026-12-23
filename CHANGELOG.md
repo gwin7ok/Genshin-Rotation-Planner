@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-23
+
 ### 追加
 - 原神 Ver.7.3 に対応（新キャラ: アナスターシャ・ダニカ、新武器: 白銀の夜明け・春の水・炎烈獅牙、新聖遺物: 創始の遺物・遥天奉翠華引を取り込み、`genshin-db` を 5.2.17 に更新）
 - gcsim v2.52.1 に対応（リンネア正式対応・スキル再発動受付およびフレームを正式版に更新）
@@ -467,7 +469,8 @@
 ### 変更
 - 保存・設定の読み書きを 1 か所（`persistence.ts`）に集約（保存データの形式は変更なし）。
 
-[Unreleased]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.18.0...HEAD
+[Unreleased]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.19.0...HEAD
+[1.19.0]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.18.0...v1.19.0
 [1.18.0]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.17.1...v1.18.0
 [1.17.1]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/gwin7ok/Genshin-Rotation-Planner/compare/v1.16.2...v1.17.0
